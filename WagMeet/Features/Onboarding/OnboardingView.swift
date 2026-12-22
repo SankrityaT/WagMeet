@@ -25,9 +25,7 @@ struct OnboardingView: View {
         .transition(.opacity)
         .overlay(alignment: .topTrailing) {
             if step == .facts || step == .promise {
-                Button("Back", systemImage: "chevron.left") { go(Step(rawValue: step.rawValue - 1) ?? .hello) }
-                    .labelStyle(.iconOnly).font(.system(size: 17, weight: .bold)).foregroundStyle(Tone.ink)
-                    .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle).buttonStyle(.press)
+                RoundButton(title: "Back", icon: "chevron.left") { go(Step(rawValue: step.rawValue - 1) ?? .hello) }
                     .padding(.trailing, 18).padding(.top, 6)
             }
         }

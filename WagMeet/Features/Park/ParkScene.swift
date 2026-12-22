@@ -17,7 +17,7 @@ struct ParkScene: View {
 
     /// Places on the grass: across, down from the horizon, and which way to look.
     private static let spots: [(x: Double, y: Double, facing: DogView.Facing)] = [
-        (0.40, 0.50, .right), (0.79, 0.56, .left), (0.50, 0.10, .right), (0.88, 0.25, .left), (0.17, 0.27, .right), (0.68, 0.30, .left),
+        (0.40, 0.50, .right), (0.79, 0.56, .left), (0.50, 0.10, .right), (0.85, 0.25, .left), (0.17, 0.27, .right), (0.68, 0.30, .left),
     ]
 
     private var shown: [(friend: Friend, isHere: Bool)] {
@@ -123,7 +123,9 @@ private struct BouncingBall: View {
     let to: CGFloat
     let floor: CGFloat
     let unit: CGFloat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var lessMotion
+    @Environment(\.dogsHoldStill) private var holdStill
+    private var reduceMotion: Bool { lessMotion || holdStill }
 
     var body: some View {
         TimelineView(.animation(paused: reduceMotion)) { context in

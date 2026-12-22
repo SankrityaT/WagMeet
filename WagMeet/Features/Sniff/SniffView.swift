@@ -235,7 +235,9 @@ private struct Nuzzle: ViewModifier {
 
 /// Scent, spreading.
 struct ScentRings: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var lessMotion
+    @Environment(\.dogsHoldStill) private var holdStill
+    private var reduceMotion: Bool { lessMotion || holdStill }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in

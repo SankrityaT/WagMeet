@@ -57,13 +57,16 @@ struct MeView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.top, 62)
                 .accessibilityAddTraits(.isHeader)
-            Button("Redraw", systemImage: "paintbrush.pointed") { isDrawing = true }
-                .font(.wagStrong)
-                .foregroundStyle(Tone.onBright)
-                .padding(.horizontal, 18).frame(minHeight: 46)
-                .glassEffect(.regular.interactive(), in: .capsule)
-                .buttonStyle(.press)
-                .padding(18)
+            Button { isDrawing = true } label: {
+                Label("Redraw", systemImage: "paintbrush.pointed")
+                    .font(.wagStrong)
+                    .foregroundStyle(Tone.onBright)
+                    .padding(.horizontal, 18).frame(minHeight: 46)
+                    .glassEffect(.regular.interactive(), in: .capsule)
+                    .contentShape(.capsule)
+            }
+            .buttonStyle(.press)
+            .padding(18)
         }
         .frame(height: height)
         .clipShape(.rect(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
@@ -105,7 +108,7 @@ private struct RedrawView: View {
             }
             dismiss()
         }
-        .overlay(alignment: .topTrailing) { CloseButton { dismiss() }.padding(.trailing, 18).padding(.top, 6) }
+        .overlay(alignment: .topTrailing) { RoundButton(title: "Close", icon: "xmark") { dismiss() }.padding(.trailing, 18).padding(.top, 6) }
     }
 }
 

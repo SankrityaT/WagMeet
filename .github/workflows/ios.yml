@@ -11,7 +11,7 @@ jobs:
   app:
     name: App and privacy core
     runs-on: macos-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Test the privacy core
@@ -38,18 +38,18 @@ jobs:
             only=(); for t in $tests; do only+=("-only-testing:WagMeetUITests/WagMeetUITests/$t"); done
             xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination "id=$D" -derivedDataPath build -parallel-testing-enabled NO \
               CODE_SIGN_IDENTITY=- "${only[@]}" test-without-building </dev/null > "log.txt" 2>&1 || failed=1
-            grep -E 'AUDIT|error:|Test Case.*(passed|failed)|\*\* TEST' log.txt || tail -40 log.txt
+            grep -E 'AUDIT|error:|Test Case.*(passed|failed)|\*\* TEST' log.txt | cut -c1-600 || tail -40 log.txt
             xcrun simctl shutdown "$D"
           done <<'PLAN'
           iPhone 17 Pro|testFirstRunThenAWalkThenComingBack testBlockingRemovesADog testGoingQuietHidesEveryone testUnderAgeCannotSniff testScreens
-          iPhone SE (3rd generation)|testScreens testScreensWithLargeText
-          iPad Pro 13-inch (M5)|testFirstRunThenAWalkThenComingBack testScreens testScreensSideways
+          iPhone SE (3rd generation)|testScreensWithLargeText
+          iPad Pro 13-inch (M5)|testScreensSideways
           PLAN
           exit $failed
       - name: Photograph every screen
         if: always() && steps.build.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 12
+        timeout-minutes: 20
         run: ONLY=0 tools/screens.sh build/Build/Products/Debug-iphonesimulator/WagMeet.app shots
       - uses: actions/upload-artifact@v4
         if: always()

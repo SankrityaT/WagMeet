@@ -159,10 +159,7 @@ struct HangingTag: View {
     }
 
     private var coin: some View {
-        Button {
-            Haptics.shared.tap()
-            withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.8, bounce: 0.35)) { turns += 1 }
-        } label: {
+        Button(action: turn) {
             ZStack {
                 front.modifier(Side(isBack: false, turns: Double(turns)))
                 back.modifier(Side(isBack: true, turns: Double(turns)))
@@ -175,9 +172,15 @@ struct HangingTag: View {
         .buttonStyle(PressStyle(scale: 0.98))
         .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { drag = $0.translation }
             .onEnded { _ in withAnimation(.spring(duration: 0.7, bounce: 0.4)) { drag = .zero } })
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(tag.name)'s tag. \(facts.joined(separator: ". ")).")
-        .accessibilityAddTraits(.isButton)
+        // Both faces are always there for the eye to swing between. Read out once, not twice.
+        .accessibilityRepresentation {
+            Button("\(tag.name)'s tag. \(facts.joined(separator: ". ")).", action: turn)
+        }
+    }
+
+    private func turn() {
+        Haptics.shared.tap()
+        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.8, bounce: 0.35)) { turns += 1 }
     }
 
     private var brass: some View {

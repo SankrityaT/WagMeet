@@ -51,15 +51,13 @@ struct PackView: View {
             }
             .foregroundStyle(Tone.ink)
             Spacer(minLength: 0)
-            Menu("Add a dog", systemImage: "plus") {
+            Menu {
                 Button("Sniff a dog nearby", systemImage: "nose", action: goSniff)
                 Button("Add one from memory", systemImage: "pencil") { isAdding = true }
+            } label: {
+                RoundGlyph(icon: "plus", size: 48)
             }
-            .labelStyle(.iconOnly)
-            .font(.system(size: 19, weight: .bold))
-            .foregroundStyle(Tone.ink)
-            .frame(width: 48, height: 48)
-            .glassEffect(.regular.interactive(), in: .circle)
+            .accessibilityLabel("Add a dog")
         }
         .padding(.horizontal, 22)
         .padding(.top, 12)
@@ -145,9 +143,7 @@ private struct FenceRow: View {
         }
         .buttonStyle(PressStyle(scale: 0.97))
         .matchedTransitionSource(id: friend.id, in: zoom)
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(friend.tag.name), \(words(friend))")
-        .accessibilityAddTraits(.isButton)
     }
 
     private func label(_ friend: Friend) -> some View {

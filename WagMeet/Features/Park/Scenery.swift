@@ -41,7 +41,9 @@ struct Scenery: View {
     /// How big a tree or cloud is here, against a 390 point phone.
     let unit: CGFloat
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var lessMotion
+    @Environment(\.dogsHoldStill) private var holdStill
+    private var reduceMotion: Bool { lessMotion || holdStill }
 
     private enum Shapes {
         // Drawn on a 390 by 322 piece of ground whose top edge is the horizon.

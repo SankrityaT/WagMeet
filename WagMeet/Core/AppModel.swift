@@ -125,6 +125,8 @@ final class AppModel {
     // MARK: Keeping up
 
     func cameForward() {
+        // A demo keeps its own time.
+        guard vault != nil else { return }
         if isLocked { load() }
         EndWalkIntent.end = { [weak self] in await self?.endFromLockScreen() }
         tick(.now)
@@ -173,7 +175,7 @@ final class AppModel {
     func keepUp() async {
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(60))
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, vault != nil else { return }
             tick(.now)
             refresh()
         }

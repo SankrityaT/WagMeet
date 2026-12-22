@@ -150,17 +150,31 @@ struct Choices<Content: View>: View {
     }
 }
 
-struct CloseButton: View {
-    var action: () -> Void
+/// The face of a round glass button. The size and shape live inside the label, so the whole
+/// circle answers a finger and not just the little picture in the middle.
+struct RoundGlyph: View {
+    let icon: String
+    var size: CGFloat = 46
 
     var body: some View {
-        Button("Close", systemImage: "xmark", action: action)
-            .labelStyle(.iconOnly)
+        Image(systemName: icon)
             .font(.system(size: 17, weight: .bold))
             .foregroundStyle(Tone.ink)
-            .frame(width: 44, height: 44)
+            .frame(width: size, height: size)
             .glassEffect(.regular.interactive(), in: .circle)
+            .contentShape(.circle)
+    }
+}
+
+struct RoundButton: View {
+    let title: String
+    let icon: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { RoundGlyph(icon: icon) }
             .buttonStyle(.press)
+            .accessibilityLabel(title)
     }
 }
 
