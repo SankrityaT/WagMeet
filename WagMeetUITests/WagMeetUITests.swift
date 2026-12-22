@@ -5,7 +5,8 @@ final class WagMeetUITests: XCTestCase {
 
     @MainActor private func open(_ settings: [String: String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchEnvironment = settings
+        // Dogs that never stop moving keep the tests waiting for them to.
+        app.launchEnvironment = ["WAG_STILL": "1"].merging(settings) { $1 }
         app.launch()
         return app
     }
