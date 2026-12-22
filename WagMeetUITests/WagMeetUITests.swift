@@ -13,7 +13,7 @@ final class WagMeetUITests: XCTestCase {
 
     /// Gives a screen a moment to arrive, and says whether the app is still standing.
     @MainActor private func stands(_ app: XCUIApplication) -> Bool {
-        guard app.wait(for: .runningForeground, timeout: 10) else { return false }
+        guard app.wait(for: .runningForeground, timeout: 20), app.windows.firstMatch.waitForExistence(timeout: 20) else { return false }
         Thread.sleep(forTimeInterval: 0.8)
         return app.state == .runningForeground
     }
@@ -46,7 +46,9 @@ final class WagMeetUITests: XCTestCase {
     /// Everything on screen, asked for once. `isInStrip` is anything in a row that scrolls sideways,
     /// which is allowed to run off the edge.
     @MainActor private func pieces(_ app: XCUIApplication) -> [Piece] {
-        guard let root = try? app.snapshot(), let window = root.children.first(where: { $0.elementType == .window }) else { return [] }
+        // The keyboard and the system have windows of their own. Ours is the biggest.
+        guard let root = try? app.snapshot(),
+              let window = root.children.filter({ $0.elementType == .window }).max(by: { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }) else { return [] }
         var found: [Piece] = []
         func walk(_ node: any XCUIElementSnapshot, _ strip: Bool) {
             if node.elementType == .keyboard { return }
@@ -214,7 +216,7 @@ final class WagMeetUITests: XCTestCase {
         for name in ["tag", "met", "brought", "find", "dressup", "share", "maker", "safety", "settings", "reminders", "audience", "parkname", "walks", "paw", "guide", "remember", "facts", "promise", "draw"] {
             let app = open(["WAG_DEMO": "pack", "WAG_SCREEN": name, "WAG_STILL": "1"])
             guard stands(app) else { wrong.append("\(name) fell over"); continue }
-            let width = app.windows.firstMatch.frame.width
+            let width = app.frame.width
             let way = app.navigationBars.buttons.firstMatch
             guard way.waitForExistence(timeout: 8) else { wrong.append("\(name) has no way out"); continue }
             let frame = way.frame
@@ -261,7 +263,7 @@ final class WagMeetUITests: XCTestCase {
             app.launchEnvironment = ["WAG_DEMO": "pack", "WAG_STILL": "1"].merging(settings) { $1 }
             app.launch()
             guard stands(app) else { problems.append("\(name) | fell over"); continue }
-            let window = app.windows.firstMatch.frame
+            let window = app.frame
 
             for piece in pieces(app) {
                 let frame = piece.frame, name40 = piece.label.prefix(40)
