@@ -21,6 +21,8 @@ jobs:
           - { name: Core and journeys, mac: macos-26-intel }
           - { name: One system, mac: macos-26-intel }
           - { name: iPad on its side, mac: macos-26-intel }
+          # Only builds, to be sure the newest Xcode is happy too.
+          - { name: Builds in Xcode 27, mac: xcode-27 }
     if: ${{ !cancelled() }}
     steps:
       - uses: actions/checkout@v4
