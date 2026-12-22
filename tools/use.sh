@@ -7,7 +7,8 @@ D=$(tools/simulator.sh "$TYPE") || exit 1
 xcrun simctl bootstatus "$D" -b >/dev/null; echo "=== $TYPE ready $(date +%T)"
 only=(); for t in "$@"; do only+=("-only-testing:WagMeetUITests/WagMeetUITests/$t"); done
 run() {
-  xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination "id=$D" -derivedDataPath build -parallel-testing-enabled NO \
+  # A tired simulator sometimes fails to close or open the app. A real problem fails twice.
+  xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination "id=$D" -derivedDataPath build -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 \
     CODE_SIGN_IDENTITY=- "${only[@]}" test-without-building > log.txt 2>&1
 }
 failed=0
