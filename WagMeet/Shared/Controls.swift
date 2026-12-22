@@ -25,12 +25,13 @@ struct PillStyle: ButtonStyle {
         configuration.label
             .font(.wagButton)
             .multilineTextAlignment(.center)
-            .foregroundStyle(kind == .go ? Tone.onBall : kind == .quiet ? Tone.ink : Tone.danger)
+            .foregroundStyle(!isEnabled ? Tone.soft : kind == .go ? Tone.onBall : kind == .quiet ? Tone.ink : Tone.danger)
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(kind == .go ? Tone.ball : Tone.sunk, in: .rect(cornerRadius: 28))
-            .opacity(isEnabled ? 1 : 0.4)
+            // It only turns bright once it can be pressed.
+            .background(kind == .go && isEnabled ? Tone.ball : Tone.sunk, in: .rect(cornerRadius: 28))
+            .animation(.easeOut(duration: 0.2), value: isEnabled)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
             .animation(configuration.isPressed ? .easeOut(duration: 0.09) : .spring(duration: 0.3, bounce: 0.4), value: configuration.isPressed)
             .contentShape(.rect(cornerRadius: 28))

@@ -402,5 +402,6 @@ struct ProgressPills: View {
         .animation(.spring(duration: 0.4, bounce: 0.2), value: current)
         .accessibilityElement()
         .accessibilityLabel("Step \(current + 1) of \(count)")
+        .accessibilityAddTraits(.isStaticText)
     }
 }
