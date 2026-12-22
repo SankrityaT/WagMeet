@@ -11,7 +11,7 @@ The rule behind every decision: **the safest thing to do with somebody's informa
 | A dog you sniffed | The same tag. Walks are off until you turn them on for that dog. |
 | A walk buddy | That you are going, what you call the park, and the time to the nearest quarter hour. Gone when the walk ends, four hours at most. |
 | Someone looking at your phone | Your Home Screen shows your own dog, which days you got out and the last thing it found. The lock screen shows your dog, when the walk ends and how many friends can see it. Never a friend's name, a park, or where anyone is. |
-| Someone you send your dog's picture to | The drawing and the two or three words you picked. No tag, no park, nothing about you. |
+| Someone you send a picture to | The drawing and a few words: your dog's, or what it found. No tag to scan, no park, no date, nothing about you. |
 | Us, the server | Sealed envelopes of identical size at addresses that change daily, plus the internet address and time of the request. Not the dog, the park, or who it is for. |
 
 ## Promises, and where the code keeps them

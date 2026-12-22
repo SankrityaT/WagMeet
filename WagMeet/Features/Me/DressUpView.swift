@@ -1,7 +1,5 @@
-import CoreTransferable
 import DogKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// The closet. Everything in it was earned on a walk, and nothing is for sale.
 struct DressUpView: View {
@@ -89,7 +87,6 @@ struct ShareDogView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var words = "Walkies?"
     @State private var colour = Self.colours[0].colour
-    @State private var picture: UIImage?
     @State private var card: DogCard?
 
     private static let colours: [(name: String, colour: RGB)] = [("Ball yellow", RGB(0xDDF03F)), ("Sky", RGB(0xAEE1EE)), ("Blush", RGB(0xFFC9B8)), ("Lilac", RGB(0xDCCBF2)), ("Paper", RGB(0xF6F7F0))]
@@ -100,7 +97,6 @@ struct ShareDogView: View {
             Picture(size: .tall) {
                 if let dog = model.wag.dog {
                     CardArt(tag: dog, words: words, colour: colour)
-                        .frame(width: 300, height: 380)
                         .clipShape(.rect(cornerRadius: 30))
                         .shadow(color: .black.opacity(0.14), radius: 14, y: 8)
                         .fitted(300, 380)
@@ -115,53 +111,14 @@ struct ShareDogView: View {
             }
             Text("It's only the drawing. There's no tag to scan, no park, and nothing about you.").font(.wagSmall).foregroundStyle(Tone.soft)
         } footer: {
-            if let card, let picture {
-                ShareLink(item: card, preview: SharePreview("\(model.dogName) says \(words)", image: Image(uiImage: picture))) { Text("Share") }.buttonStyle(.pill)
+            if let card {
+                ShareLink(item: card, preview: SharePreview("\(model.dogName) says \(words)", image: card.preview)) { Text("Share") }.buttonStyle(.pill)
             } else {
                 Button("Share") {}.buttonStyle(.pill).disabled(true)
             }
         }
         .closable { dismiss() }
-        .task(id: words + "\(colour.hex)") { draw() }
-    }
-
-    private func draw() {
-        guard let dog = model.wag.dog else { return }
-        let renderer = ImageRenderer(content: CardArt(tag: dog, words: words, colour: colour).frame(width: 300, height: 380))
-        renderer.scale = 4
-        picture = renderer.uiImage
-        card = picture?.pngData().map(DogCard.init)
-    }
-}
-
-nonisolated struct DogCard: Transferable {
-    let png: Data
-
-    static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .png) { $0.png }.suggestedFileName("My dog.png")
-    }
-}
-
-private struct CardArt: View {
-    let tag: DogTag
-    let words: String
-    let colour: RGB
-
-    var body: some View {
-        ZStack {
-            Color(colour)
-            DogView(tag.look, pose: .portrait, mood: .happy, ribbon: tag.space == .needsSpace, wearing: tag.wearing, frozen: true)
-                .frame(width: 236)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .offset(y: 8)
-            Text(words)
-                .font(.custom("BagelFatOne-Regular", fixedSize: 40)).lineLimit(1).minimumScaleFactor(0.5)
-                .foregroundStyle(Tone.onBall)
-                .padding(.horizontal, 20)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .padding(.top, 22)
-        }
-        .clipped()
+        .task(id: words + "\(colour.hex)") { card = model.wag.dog.flatMap { DogCard(CardArt(tag: $0, words: words, colour: colour)) } }
     }
 }
 

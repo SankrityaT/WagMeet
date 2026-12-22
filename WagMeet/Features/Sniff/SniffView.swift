@@ -179,7 +179,7 @@ struct MetView: View {
     }
 
     private var summary: String {
-        let plays = DogTag.Play.allCases.filter(met.tag.plays.contains).map { $0.word.lowercased() }
+        let plays = DogTag.Play.allCases.filter(met.tag.plays.contains).map(\.loved)
         return [met.tag.plainSummary + ".", plays.isEmpty ? nil : "Loves \(plays.formatted(.list(type: .and)))." , met.tag.space.word + ".", met.tag.treats.word + "."].compactMap(\.self).joined(separator: " ")
     }
 

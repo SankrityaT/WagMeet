@@ -13,6 +13,8 @@ extension DogTag.Play {
         case .nap: "Napping"
         }
     }
+    /// After "loves".
+    var loved: String { self == .chase ? "a chase" : word.lowercased() }
 }
 
 extension DogTag.Space {

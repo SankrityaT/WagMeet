@@ -77,7 +77,7 @@ struct MeView: View {
 
     private var loves: String {
         guard let plays = wag.dog?.plays, let first = DogTag.Play.allCases.first(where: plays.contains) else { return "Say more" }
-        return "Loves \(first.word.lowercased())"
+        return "Loves \(first.loved)"
     }
 }
 

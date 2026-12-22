@@ -90,6 +90,7 @@ struct FindCard: View {
                 Headline(title: find.isRare ? "Something rare" : "Not yet", words: set?.hint)
             }
         }
+        .toolbar { if found != nil { ToolbarItem(placement: .topBarTrailing) { ShareFind(find: find) } } }
         .closable { dismiss() }
     }
 }
@@ -125,6 +126,7 @@ struct BroughtView: View {
         } footer: {
             Button("Put it with the others") { dismiss() }.buttonStyle(.pill).opacity(stage == .dropped ? 1 : 0)
         }
+        .toolbar { if stage == .dropped { ToolbarItem(placement: .topBarTrailing) { ShareFind(find: find) } } }
         .closable { dismiss() }
         .task { await arrive() }
         .onDisappear { model.change { $0.pickUp(find.id) } }

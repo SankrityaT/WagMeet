@@ -101,6 +101,7 @@ final class WagMeetUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'has something'")).firstMatch.waitForExistence(timeout: 8))
         tap(app.buttons["We're home"], "We're home")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Luna brought you something'")).firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Share"].waitForExistence(timeout: 5), "A find can be shown off")
         tap(app.buttons["Biscuit"], "Who came along")
         XCTAssertTrue(app.buttons["Biscuit"].isSelected)
         tap(app.buttons["Put it with the others"], "Put it with the others")
