@@ -4,8 +4,8 @@ import WagCore
 
 /// What the lock screen shows during a walk. It can be read by anyone who picks the phone up,
 /// so it has your dog, a time and a number. No park, and nobody's name.
-struct WalkAttributes: ActivityAttributes {
-    struct ContentState: Codable, Hashable {
+nonisolated struct WalkAttributes: ActivityAttributes {
+    nonisolated struct ContentState: Codable, Hashable {
         var starts: Date
         var ends: Date
         var watching: Int

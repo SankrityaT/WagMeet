@@ -108,7 +108,7 @@ private struct Bubble: View {
     let words: String
 
     var body: some View {
-        (Text(name).font(.wagSmall.weight(.heavy)) + Text(" " + words).font(.wagSmall))
+        Text("\(Text(name).font(.wagSmall.weight(.heavy))) \(words)").font(.wagSmall)
             .foregroundStyle(.white)
             .padding(.horizontal, 14)
             .padding(.vertical, 9)

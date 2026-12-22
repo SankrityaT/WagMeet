@@ -1,24 +1,23 @@
 import XCTest
 
 final class WagMeetUITests: XCTestCase {
-    override func setUp() { continueAfterFailure = true }
-    override func tearDown() { XCUIDevice.shared.orientation = .portrait }
+    override func setUpWithError() throws { continueAfterFailure = true }
 
-    private func open(_ settings: [String: String]) -> XCUIApplication {
+    @MainActor private func open(_ settings: [String: String]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment = settings
         app.launch()
         return app
     }
 
-    private func tap(_ element: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
+    @MainActor private func tap(_ element: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
         guard element.waitForExistence(timeout: 8) else { return XCTFail("Can't find \(what)", file: file, line: line) }
         element.tap()
     }
 
     // MARK: Journeys, on real storage
 
-    func testFirstRunThenAWalkThenComingBack() {
+    @MainActor func testFirstRunThenAWalkThenComingBack() {
         var app = open(["WAG_RESET": "1"])
         tap(app.buttons["Start with yours"], "Start")
         tap(app.buttons["Husky"], "Husky")
@@ -59,7 +58,7 @@ final class WagMeetUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Ziggy, from memory"].waitForExistence(timeout: 5))
     }
 
-    func testBlockingRemovesADog() {
+    @MainActor func testBlockingRemovesADog() {
         let app = open(["WAG_DEMO": "pack", "WAG_TAB": "pack"])
         tap(app.buttons["Bean, walk buddy"], "Bean")
         tap(app.buttons["More"], "More")
@@ -70,7 +69,7 @@ final class WagMeetUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Bean, walk buddy"].exists)
     }
 
-    func testGoingQuietHidesEveryone() {
+    @MainActor func testGoingQuietHidesEveryone() {
         let app = open(["WAG_DEMO": "pack", "WAG_TAB": "park"])
         XCTAssertTrue(app.buttons["Mochi is here"].waitForExistence(timeout: 8))
         let who = app.buttons.matching(NSPredicate(format: "label CONTAINS 'can see'")).firstMatch
@@ -82,7 +81,7 @@ final class WagMeetUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Mochi is here"].exists)
     }
 
-    func testUnderAgeCannotSniff() {
+    @MainActor func testUnderAgeCannotSniff() {
         let app = open(["WAG_DEMO": "pack", "WAG_TAB": "sniff", "WAG_ADULT": "0"])
         XCTAssertTrue(app.staticTexts["Sniffing is for grown-ups"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["Sniff theirs"].exists)
@@ -95,18 +94,19 @@ final class WagMeetUITests: XCTestCase {
         ("night", ["WAG_TAB": "park", "WAG_HOUR": "22"]), ("pack", ["WAG_TAB": "pack"]), ("me", ["WAG_TAB": "me"]), ("sniff", ["WAG_TAB": "sniff"]),
     ] + ["tag", "met", "maker", "facts", "promise", "safety", "audience", "diary", "paw", "hello", "grownup", "emptypark", "emptypack"].map { ($0 == "hello" ? "guide" : $0, ["WAG_SCREEN": $0]) }
 
-    func testScreens() throws { try audit("normal", []) }
+    @MainActor func testScreens() throws { try audit("normal", []) }
 
-    func testScreensWithLargeText() throws {
+    @MainActor func testScreensWithLargeText() throws {
         try audit("large", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
     }
 
-    func testScreensSideways() throws {
+    @MainActor func testScreensSideways() throws {
         XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
         try audit("sideways", [])
     }
 
-    private func audit(_ mode: String, _ arguments: [String]) throws {
+    @MainActor private func audit(_ mode: String, _ arguments: [String]) throws {
         var problems: [String] = []
         for (name, settings) in Self.screens {
             let app = XCUIApplication()

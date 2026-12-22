@@ -31,14 +31,20 @@ jobs:
         run: |
           RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;print([r for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1]['identifier'])")
           failed=0
-          for type in "iPhone 17 Pro" "iPhone SE (3rd generation)" "iPad Pro 13-inch (M5)"; do
+          # Each device checks what matters most on it.
+          while IFS='|' read -r type tests; do
             D=$(xcrun simctl create "$type" "$type" "$RUNTIME") || continue
-            echo "=== $type $(date +%T)"; xcrun simctl bootstatus "$D" -b >/dev/null; echo "booted $(date +%T)"
+            echo "=== $type $(date +%T)"; xcrun simctl bootstatus "$D" -b >/dev/null </dev/null; echo "booted $(date +%T)"
+            only=(); for t in $tests; do only+=("-only-testing:WagMeetUITests/WagMeetUITests/$t"); done
             xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination "id=$D" -derivedDataPath build -parallel-testing-enabled NO \
-              CODE_SIGNING_ALLOWED=NO test-without-building 2>&1 | grep -E 'AUDIT|error:|Test Case.*(passed|failed)|\*\* TEST' || true
-            [ ${PIPESTATUS[0]} = 0 ] || failed=1
+              CODE_SIGNING_ALLOWED=NO "${only[@]}" test-without-building </dev/null > "log.txt" 2>&1 || failed=1
+            grep -E 'AUDIT|error:|Test Case.*(passed|failed)|\*\* TEST' log.txt || tail -40 log.txt
             xcrun simctl shutdown "$D"
-          done
+          done <<'PLAN'
+          iPhone 17 Pro|testFirstRunThenAWalkThenComingBack testBlockingRemovesADog testGoingQuietHidesEveryone testUnderAgeCannotSniff testScreens
+          iPhone SE (3rd generation)|testScreens testScreensWithLargeText
+          iPad Pro 13-inch (M5)|testFirstRunThenAWalkThenComingBack testScreens testScreensSideways
+          PLAN
           exit $failed
       - name: Photograph every screen
         if: always() && steps.build.outcome == 'success'

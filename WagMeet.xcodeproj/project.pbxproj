@@ -455,6 +455,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.SankrityaT.WagMeetUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_VERSION = 5.0;
 				TEST_TARGET_NAME = WagMeet;
 			};
 			name = Debug;
@@ -469,6 +471,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.SankrityaT.WagMeetUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_VERSION = 5.0;
 				TEST_TARGET_NAME = WagMeet;
 			};
 			name = Release;
