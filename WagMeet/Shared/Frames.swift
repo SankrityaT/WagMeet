@@ -363,9 +363,11 @@ struct Stat: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(value).font(font).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Tone.ink)
-            Text(words).font(.wagSmall).foregroundStyle(Tone.soft)
+            // One word never breaks in the middle, however big it gets.
+            Text(words).font(.wagSmall).lineLimit(words.contains(" ") ? 2 : 1).minimumScaleFactor(0.6).foregroundStyle(Tone.soft)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // As tall as its neighbours.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(.horizontal, 14)
         .padding(.vertical, Space.m)
         .surface(Corner.small)

@@ -103,6 +103,7 @@ struct Pick<Value: Hashable>: View {
         Group {
             if typeSize.isAccessibilitySize {
                 Wrap { ForEach(options) { option in Chip(title: option.word, isOn: option.id == choice) { choose(option.id) } } }
+                    .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 HStack(spacing: 0) { ForEach(options) { part($0) } }
                     .padding(Space.xs)

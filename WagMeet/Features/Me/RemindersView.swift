@@ -12,8 +12,8 @@ struct RemindersView: View {
         Page(title: "Reminders") {
             Picture(size: .short) { preview }
             Rows {
-                slot("sun.max.fill", "Morning walk", \.morning, usual: 8 * 60)
-                slot("moon.fill", "Evening walk", \.evening, usual: 18 * 60)
+                slot("sun.max.fill", "Morning", \.morning, usual: 8 * 60)
+                slot("moon.fill", "Evening", \.evening, usual: 18 * 60)
             }
             if isRefused {
                 Card {
@@ -55,18 +55,36 @@ struct RemindersView: View {
     }
 
     private func slot(_ icon: String, _ title: String, _ path: WritableKeyPath<Reminders, Int?>, usual: Int) -> some View {
-        let minute = reminders[keyPath: path]
-        return HStack(spacing: Space.m) {
-            RowWords(icon: icon, title: title)
-            Spacer(minLength: 0)
-            if let minute {
-                DatePicker(title, selection: Binding(get: { Self.date(minute) }, set: { put(path, Self.minute($0)) }), displayedComponents: .hourAndMinute)
-                    .labelsHidden()
+        // In one line when there's room. Very large words get a line to themselves.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.s) {
+                RowWords(icon: icon, title: title).fixedSize()
+                Spacer(minLength: 0)
+                time(title, path)
+                toggle(title, path, usual)
             }
-            Toggle(title, isOn: Binding(get: { minute != nil }, set: { on in Task { await turn(path, on ? usual : nil) } }))
-                .labelsHidden().tint(Tone.leaf)
+            VStack(alignment: .leading, spacing: Space.s) {
+                RowWords(icon: icon, title: title)
+                HStack(spacing: Space.s) {
+                    time(title, path)
+                    Spacer(minLength: 0)
+                    toggle(title, path, usual)
+                }
+            }
         }
         .rowRoom()
+    }
+
+    @ViewBuilder private func time(_ title: String, _ path: WritableKeyPath<Reminders, Int?>) -> some View {
+        if let minute = reminders[keyPath: path] {
+            DatePicker("\(title) walk", selection: Binding(get: { Self.date(minute) }, set: { put(path, Self.minute($0)) }), displayedComponents: .hourAndMinute)
+                .labelsHidden()
+        }
+    }
+
+    private func toggle(_ title: String, _ path: WritableKeyPath<Reminders, Int?>, _ usual: Int) -> some View {
+        Toggle("\(title) walk", isOn: Binding(get: { reminders[keyPath: path] != nil }, set: { on in Task { await turn(path, on ? usual : nil) } }))
+            .labelsHidden().tint(Tone.leaf)
     }
 
     private var days: some View {

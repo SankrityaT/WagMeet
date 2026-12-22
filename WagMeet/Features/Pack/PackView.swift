@@ -40,7 +40,7 @@ struct PackView: View {
                 add
             } content: {
                 if model.wag.friends.isEmpty { empty } else {
-                    Pick("Show", Filter.allCases, choice: $filter) { $0.rawValue }.readable(560)
+                    Pick("Show", Filter.allCases, choice: $filter) { $0.rawValue }.frame(maxWidth: 560).frame(maxWidth: .infinity, alignment: .leading)
                     if friends.isEmpty {
                         Text(filter == .buddies ? "Walk buddies see each other's walks. Open a dog you've sniffed to make them one." : "Dogs you add from memory, whose people aren't on WagMeet, show up here.")
                             .font(.wagBody).foregroundStyle(Tone.soft)

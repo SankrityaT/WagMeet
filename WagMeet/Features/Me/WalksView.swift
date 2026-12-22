@@ -111,12 +111,15 @@ private struct MonthCard: View {
         let isNow = calendar.isDate(month, equalTo: model.now, toGranularity: .month)
         let style: Date.FormatStyle = calendar.isDate(month, equalTo: model.now, toGranularity: .year) ? .dateTime.month(.wide) : .dateTime.month(.wide).year()
         Card {
-            HStack(spacing: Space.xs) {
-                Text(month.formatted(style)).font(.wagHeading).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                Text(count.of("day")).font(.wagSmall).foregroundStyle(Tone.soft).accessibilityLabel("\(count.of("day")) with a walk")
+            let name = Text(month.formatted(style)).font(.wagHeading).foregroundStyle(Tone.ink).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
+            let fact = Text(count.of("day")).font(.wagSmall).foregroundStyle(Tone.soft).lineLimit(1).accessibilityLabel("\(count.of("day")) with a walk")
+            let arrows = HStack(spacing: Space.xs) {
                 arrow("chevron.left", "Month before") { turn(-1) }
                 arrow("chevron.right", "Month after") { turn(1) }.disabled(isNow).opacity(isNow ? 0.3 : 1)
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.xs) { name; Spacer(minLength: Space.s); fact; arrows }
+                VStack(alignment: .leading, spacing: Space.m) { name; HStack(spacing: Space.xs) { fact; Spacer(minLength: 0); arrows } }
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.xs), count: 7), spacing: 5) {
                 ForEach(Array(letters.enumerated()), id: \.offset) { Text($1).font(.wagTiny).foregroundStyle(Tone.soft) }
