@@ -10,6 +10,13 @@ final class WagMeetUITests: XCTestCase {
         return app
     }
 
+    /// Gives a screen a moment to arrive, and says whether the app is still standing.
+    @MainActor private func stands(_ app: XCUIApplication) -> Bool {
+        guard app.wait(for: .runningForeground, timeout: 10) else { return false }
+        Thread.sleep(forTimeInterval: 0.8)
+        return app.state == .runningForeground
+    }
+
     @MainActor private func tap(_ element: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
         guard element.waitForExistence(timeout: 8) else { return XCTFail("Can't find \(what)", file: file, line: line) }
         element.tap()
@@ -192,6 +199,7 @@ final class WagMeetUITests: XCTestCase {
         var out: CGRect?, edges: (left: CGFloat, right: CGFloat)?
         for name in ["tag", "met", "brought", "find", "dressup", "share", "maker", "safety", "settings", "reminders", "audience", "parkname", "walks", "paw", "guide", "remember", "facts", "promise", "draw"] {
             let app = open(["WAG_DEMO": "pack", "WAG_SCREEN": name, "WAG_STILL": "1"])
+            guard stands(app) else { wrong.append("\(name) fell over"); continue }
             let width = app.windows.firstMatch.frame.width
             let way = app.navigationBars.buttons.firstMatch
             guard way.waitForExistence(timeout: 8) else { wrong.append("\(name) has no way out"); continue }
@@ -238,7 +246,7 @@ final class WagMeetUITests: XCTestCase {
             app.launchArguments = arguments
             app.launchEnvironment = ["WAG_DEMO": "pack", "WAG_STILL": "1"].merging(settings) { $1 }
             app.launch()
-            _ = app.wait(for: .runningForeground, timeout: 10)
+            guard stands(app) else { problems.append("\(name) | fell over"); continue }
             let window = app.windows.firstMatch.frame
 
             for piece in pieces(app) {
@@ -264,7 +272,7 @@ final class WagMeetUITests: XCTestCase {
         for problem in problems { print("AUDIT \(device) \(mode) - \(problem)") }
         // Apple's audit calls text clipped even when it has all the room its font asks for, so that and
         // contrast behind the glass tab bar are printed to read, not failed.
-        let serious = problems.filter { $0.contains("off the edge") || $0.contains("tiny button") || $0.contains("Hit area") || $0.contains("description") }
+        let serious = problems.filter { $0.contains("fell over") || $0.contains("off the edge") || $0.contains("tiny button") || $0.contains("Hit area") || $0.contains("description") }
         XCTAssertTrue(serious.isEmpty, serious.joined(separator: "\n"))
     }
 }
