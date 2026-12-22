@@ -20,7 +20,7 @@ jobs:
         include:
           - { name: Core and journeys, mac: macos-26-intel }
           - { name: One system, mac: macos-26-intel }
-          - { name: iPad on its side, mac: macos-26 }
+          - { name: iPad on its side, mac: macos-26-intel }
     if: ${{ !cancelled() }}
     steps:
       - uses: actions/checkout@v4
