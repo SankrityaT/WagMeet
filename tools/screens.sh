@@ -22,21 +22,19 @@ for pair in "${DEVICES[@]}"; do
   xcrun simctl bootstatus "$D" -b >/dev/null; xcrun simctl install "$D" "$APP" || exit 1
   xcrun simctl status_bar "$D" override --time 9:41 --batteryState charged --batteryLevel 100 >/dev/null 2>&1
   echo "$(date +%T) $short ready"; WAIT=6 shot "$D" "$short-01-hello" WAG_DEMO=new
-  shot "$D" "$short-02-park" WAG_DEMO=pack WAG_TAB=park
+  for t in park pack finds me sniff; do shot "$D" "$short-02-$t" WAG_DEMO=pack WAG_TAB=$t; done
   shot "$D" "$short-03-walking" WAG_DEMO=pack WAG_TAB=park WAG_WALK=1 WAG_HOUR=18
-  shot "$D" "$short-04-pack" WAG_DEMO=pack WAG_TAB=pack
-  shot "$D" "$short-05-me" WAG_DEMO=pack WAG_TAB=me
-  shot "$D" "$short-06-sniff" WAG_DEMO=pack WAG_TAB=sniff
-  for s in tag met maker facts promise safety audience diary paw hello grownup remember emptypark emptypack; do shot "$D" "$short-10-$s" WAG_DEMO=pack WAG_SCREEN=$s; done
+  for m in 4 7 10; do shot "$D" "$short-04-month-$m" WAG_DEMO=pack WAG_TAB=park WAG_MONTH=$m; done
+  WAIT=4 shot "$D" "$short-05-brought" WAG_DEMO=pack WAG_SCREEN=brought
+  for s in draw facts promise find missing dressup share tag met maker remember walks reminders settings safety audience parkname human paw guide grownup emptypark emptypack emptyfinds emptywalks; do shot "$D" "$short-10-$s" WAG_DEMO=pack WAG_SCREEN=$s; done
   if [ $short != ipad ]; then
     xcrun simctl ui "$D" appearance dark
-    shot "$D" "$short-20-dark-park" WAG_DEMO=pack WAG_TAB=park WAG_HOUR=22
-    shot "$D" "$short-20-dark-me" WAG_DEMO=pack WAG_TAB=me
-    shot "$D" "$short-20-dark-safety" WAG_DEMO=pack WAG_SCREEN=safety
+    for t in park pack finds me sniff; do shot "$D" "$short-20-dark-$t" WAG_DEMO=pack WAG_TAB=$t WAG_HOUR=22; done
+    for s in tag walks settings dressup; do shot "$D" "$short-20-dark-$s" WAG_DEMO=pack WAG_SCREEN=$s; done
     xcrun simctl ui "$D" appearance light
     xcrun simctl ui "$D" content_size accessibility-large
-    for t in park pack me sniff; do shot "$D" "$short-30-big-$t" WAG_DEMO=pack WAG_TAB=$t; done
-    for s in facts maker safety met tag; do shot "$D" "$short-30-big-$s" WAG_DEMO=pack WAG_SCREEN=$s; done
+    for t in park pack finds me sniff; do shot "$D" "$short-30-big-$t" WAG_DEMO=pack WAG_TAB=$t; done
+    for s in facts draw settings walks dressup met tag; do shot "$D" "$short-30-big-$s" WAG_DEMO=pack WAG_SCREEN=$s; done
   fi
   xcrun simctl shutdown "$D"
 done

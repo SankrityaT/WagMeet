@@ -8,8 +8,7 @@ struct ParkScene: View {
     let coming: [Friend]
     let isWalking: Bool
     let sky: Sky
-    /// Space the title needs at the top.
-    let headroom: CGFloat
+    let season: Season
     @Binding var picked: Friend.ID?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,7 +16,7 @@ struct ParkScene: View {
 
     /// Places on the grass: across, down from the horizon, and which way to look.
     private static let spots: [(x: Double, y: Double, facing: DogView.Facing)] = [
-        (0.40, 0.50, .right), (0.79, 0.56, .left), (0.50, 0.10, .right), (0.85, 0.25, .left), (0.17, 0.27, .right), (0.68, 0.30, .left),
+        (0.46, 0.5, .right), (0.8, 0.54, .left), (0.56, 0.1, .right), (0.88, 0.22, .left), (0.2, 0.2, .right), (0.7, 0.3, .left),
     ]
 
     private var shown: [(friend: Friend, isHere: Bool)] {
@@ -27,23 +26,22 @@ struct ParkScene: View {
     var body: some View {
         GeometryReader { geo in
             let size = geo.size
-            let unit = min(max(min(size.width / 390, size.height / 520), 0.62), 2.3)
-            let horizon = max(headroom + 58 * unit, size.height * 0.4)
-            let grass = max(size.height - horizon, 60)
+            let unit = min(max(min(size.width / 390, size.height / 330), 0.6), 2)
+            let horizon = size.height * 0.38
+            let grass = size.height - horizon
 
             ZStack(alignment: .topLeading) {
-                Scenery(sky: sky, horizon: horizon, unit: unit)
+                Scenery(sky: sky, season: season, horizon: horizon, unit: unit)
 
                 ForEach(Array(shown.enumerated()).sorted { Self.spots[$0.offset].y < Self.spots[$1.offset].y }, id: \.element.friend.id) { index, item in
                     let spot = Self.spots[index]
-                    let width = (78 + 104 * spot.y) * unit
+                    let width = (78 + 100 * spot.y) * unit
                     let feet = CGPoint(x: size.width * spot.x, y: horizon + grass * spot.y)
                     Button {
                         Haptics.shared.tap()
                         picked = picked == item.friend.id ? nil : item.friend.id
                     } label: {
-                        DogView(item.friend.tag.look, mood: picked == item.friend.id ? .happy : .open, facing: spot.facing,
-                                ribbon: item.friend.tag.space == .needsSpace, seed: index + 1)
+                        DogView(item.friend.tag, mood: picked == item.friend.id ? .happy : .open, facing: spot.facing, seed: index + 1)
                             .frame(width: width)
                             .opacity(item.isHere ? 1 : 0.55)
                     }
@@ -53,16 +51,16 @@ struct ParkScene: View {
                     .transition(.scale(scale: 0.6, anchor: .bottom).combined(with: .opacity))
                 }
 
-                if here.count >= 2 { BouncingBall(from: 0.47 * size.width, to: 0.66 * size.width, floor: horizon + grass * 0.54, unit: unit) }
+                if here.count >= 2 { BouncingBall(from: 0.54 * size.width, to: 0.7 * size.width, floor: horizon + grass * 0.54, unit: unit) }
 
                 myDog(size: size, horizon: horizon, grass: grass, unit: unit)
 
                 if let index = shown.firstIndex(where: { $0.friend.id == picked }) {
                     let item = shown[index], spot = Self.spots[index]
-                    let width = (78 + 104 * spot.y) * unit
+                    let width = (78 + 100 * spot.y) * unit
                     Bubble(name: item.friend.tag.name, words: words(item.friend, isHere: item.isHere))
                         .fixedSize()
-                        .position(x: min(max(size.width * spot.x, 104), size.width - 104), y: horizon + grass * spot.y - width * 0.86)
+                        .position(x: min(max(size.width * spot.x, 96), size.width - 96), y: max(horizon + grass * spot.y - width * 0.9, 26))
                         .allowsHitTesting(false)
                         .transition(.scale(scale: 0.8, anchor: .bottom).combined(with: .opacity))
                 }
@@ -75,19 +73,18 @@ struct ParkScene: View {
 
     private func words(_ friend: Friend, isHere: Bool) -> String {
         if let hello = friend.incoming?.hello { return "says \u{201C}\(hello.word)\u{201D}" }
-        if isHere { return "is here" }
+        // Whose park it is matters: they may be somewhere else entirely.
+        if isHere { return friend.incoming?.park.map { "is at \($0)" } ?? "is out" }
         return "is coming" + (friend.incoming?.starts.map { " around \($0.clock)" } ?? "")
     }
 
     private func myDog(size: CGSize, horizon: CGFloat, grass: CGFloat, unit: CGFloat) -> some View {
         // Close to you before a walk, out on the grass during one.
-        let near = min(226 * unit, grass * 1.2, size.width * 0.6)
-        let scale = isWalking ? 0.66 : 1
-        let feet = isWalking ? CGPoint(x: size.width * 0.47, y: horizon + grass * 0.84) : CGPoint(x: min(near * 0.52, size.width * 0.34), y: horizon + grass + 3)
-        return DogView(mine.look, mood: isWalking ? .happy : .open, gaze: CGPoint(x: 9, y: -3), trots: isTrotting,
-                       ribbon: mine.space == .needsSpace)
+        let near = min(226 * unit, grass * 1.15, size.width * 0.6)
+        let feet = isWalking ? CGPoint(x: size.width * 0.38, y: horizon + grass * 0.86) : CGPoint(x: min(near * 0.52, size.width * 0.34), y: horizon + grass - 2)
+        return DogView(mine, mood: isWalking ? .happy : .open, gaze: CGPoint(x: 9, y: -3), trots: isTrotting)
             .frame(width: near)
-            .scaleEffect(scale, anchor: .init(x: 0.5, y: 0.94))
+            .scaleEffect(isWalking ? 0.72 : 1, anchor: .init(x: 0.5, y: 0.94))
             .position(x: feet.x, y: feet.y - near * 0.352)
             .allowsHitTesting(false)
             .animation(reduceMotion ? .easeOut(duration: 0.2) : .easeInOut(duration: 1.3), value: isWalking)
@@ -112,8 +109,8 @@ private struct Bubble: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
-            .background(Tone.pine, in: .capsule)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .background(Tone.onBall, in: .capsule)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
@@ -135,7 +132,7 @@ private struct BouncingBall: View {
                 let hop = abs(sin(t * .pi * 2)) * 44 * unit, r = 8 * unit
                 let at = CGPoint(x: from + (to - from) * along, y: floor - r - hop)
                 let ball = Path(ellipseIn: CGRect(x: at.x - r, y: at.y - r, width: r * 2, height: r * 2))
-                canvas.fill(Path(ellipseIn: CGRect(x: at.x - r * 0.8, y: floor - 2, width: r * 1.6, height: 4)), with: .color(Tone.pine.opacity(0.16)))
+                canvas.fill(Path(ellipseIn: CGRect(x: at.x - r * 0.8, y: floor - 2, width: r * 1.6, height: 4)), with: .color(Tone.onBall.opacity(0.16)))
                 canvas.fill(ball, with: .color(Tone.ball))
                 var inside = canvas
                 inside.clip(to: ball)

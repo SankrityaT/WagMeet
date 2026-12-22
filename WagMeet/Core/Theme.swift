@@ -1,25 +1,31 @@
 import DogKit
 import SwiftUI
 
-/// Cut paper, tennis balls and wet grass.
-enum Tone {
-    static let ink = adaptive(0x14281F, 0xF0F6EA)
-    static let paper = adaptive(0xF4F8EF, 0x12211A)
-    static let card = adaptive(0xFFFFFF, 0x1C3027)
-    static let soft = adaptive(0x4A6155, 0xB4C7BA)
-    static let line = adaptive(0xCFDBC9, 0x365045)
-    static let quiet = adaptive(0xE3ECDD, 0x274036)
-    static let danger = adaptive(0xB3321F, 0xFF9C8A)
+// One system for every screen, built the way Round is.
+//
+// Every page is the same paper with the same margin. Pictures and colour live inside a frame,
+// never behind the whole screen. There are two corner sizes, one bright colour, and it only ever
+// means "this is what to do next".
 
-    // These stay the same day and night, always with `onBright` or white on top.
+enum Tone {
+    static let paper = adaptive(0xF6F7F0, 0x101A15)
+    static let card = adaptive(0xFFFFFF, 0x1A2720)
+    static let sunk = adaptive(0xECEFE3, 0x25342B)
+    static let line = adaptive(0xE0E5D6, 0x2F4137)
+    static let ink = adaptive(0x14281F, 0xEEF4E8)
+    static let soft = adaptive(0x4F6157, 0xAEC0B4)
+    static let faint = adaptive(0x93A096, 0x7E9186)
+    static let danger = adaptive(0xB3321F, 0xFF9C8A)
+    /// Switches and progress.
+    static let leaf = adaptive(0x3F8C4C, 0x5FB56E)
+    static let track = adaptive(0xC9D0C0, 0x44564B)
+    /// Behind a dog's face, and the fence it looks over.
+    static let sky = adaptive(0xDCEBEA, 0x1D3038)
+    static let fence = adaptive(0xFFFFFF, 0x2A3B31)
+
+    /// The one bright thing, always with `onBall` on it, day and night.
     static let ball = Color(RGB(0xDDF03F))
-    static let onBright = Color(RGB(0x14281F))
-    static let pine = Color(RGB(0x14281F))
-    static let blush = Color(RGB(0xFFC9B8))
-    static let sky = Color(RGB(0xAEE1EE))
-    static let butter = Color(RGB(0xF7E08A))
-    static let meadow = Color(RGB(0x8ACB6C))
-    static let lilac = Color(RGB(0xDCCBF2))
+    static let onBall = Color(RGB(0x14281F))
 
     private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
         func colour(_ hex: UInt32) -> UIColor {
@@ -31,16 +37,39 @@ enum Tone {
     }
 }
 
+/// The only gaps there are.
+enum Space {
+    static let xs: CGFloat = 4
+    static let s: CGFloat = 8
+    static let m: CGFloat = 12
+    static let l: CGFloat = 16
+    /// The edge of every page.
+    static let page: CGFloat = 24
+    static let xl: CGFloat = 40
+}
+
+enum Corner {
+    /// Pictures and cards.
+    static let large: CGFloat = 24
+    /// Things inside them.
+    static let small: CGFloat = 16
+}
+
+/// Bagel is for titles, and for names: a dog's, a park's, a thing's. Figtree says everything else.
 /// Every size grows with the reader's own text size.
 extension Font {
     static func display(_ size: CGFloat, _ style: TextStyle = .title) -> Font { .custom("BagelFatOne-Regular", size: size, relativeTo: style) }
-    static let wagTitle = display(42, .largeTitle)
-    static let wagHeading = display(26, .title2)
-    static let wagName = display(20, .title3)
-    static let wagBody = Font.custom("Figtree-Medium", size: 17, relativeTo: .body)
-    static let wagStrong = Font.custom("Figtree-Bold", size: 17, relativeTo: .body)
-    static let wagButton = Font.custom("Figtree-ExtraBold", size: 18, relativeTo: .body)
+    static let wagTitle = display(40, .largeTitle)
+    static let wagBig = display(34, .largeTitle)
+    static let wagStat = display(26, .title2)
+    static let wagName = display(18, .title3)
+    static let wagHeading = Font.custom("Figtree-ExtraBold", size: 18, relativeTo: .headline)
+    static let wagButton = Font.custom("Figtree-ExtraBold", size: 17, relativeTo: .body)
+    static let wagStrong = Font.custom("Figtree-Bold", size: 16, relativeTo: .body)
+    static let wagBody = Font.custom("Figtree-Medium", size: 16, relativeTo: .body)
+    static let wagLabel = Font.custom("Figtree-Bold", size: 14, relativeTo: .subheadline)
     static let wagSmall = Font.custom("Figtree-SemiBold", size: 14, relativeTo: .subheadline)
+    static let wagTiny = Font.custom("Figtree-SemiBold", size: 12.5, relativeTo: .footnote)
 }
 
 extension Breed.ID {

@@ -205,3 +205,188 @@ struct Motion {
         #expect(Path(svg: "M-5,-5L5-5 5,5").boundingRect == CGRect(x: -5, y: -5, width: 10, height: 10))
     }
 }
+
+/// Colours at a grid of points in the approved drawings of finds.
+private enum ApprovedFinds {
+    static let grids: [String: [String]] = [
+        "stick": [
+            "- - - - - - - - -",
+            "- - - - - - - A47857 -",
+            "- - - - - - AC774F E0BE94 -",
+            "- - - 8A5A3C - B07B52 8A5A3C - -",
+            "- - - - B07B52 89593B - - -",
+            "- - 8A5A3C 8A5A3C 6B432B - - - -",
+            "- 8A5A3C 8A5A3C - - - - - -",
+            "- - - - - - - - -",
+            "- - - - - - - - -",
+        ],
+        "frisbee": [
+            "- - - - - - - - -",
+            "- - - - - - - - -",
+            "- - - - - - - - -",
+            "- - F2553D F2553D CC3B27 CC3B27 F2553D F2553D -",
+            "- F2553D CC3B27 F2553D F2553D F2553D F2553D F2553D -",
+            "- F2553D E6634D F2553D F2553D F2553D F2553D - -",
+            "- CB3B27 F2553D F2553D F2553D CC3B27 - - -",
+            "- - - - - - - - -",
+            "- - - - - - - - -",
+        ],
+        "duck": [
+            "- - - - - - - - -",
+            "- - - F3CF45 - - - - -",
+            "- - F3CF45 F3CF45 F3CF45 - - - -",
+            "- F28A2E F3CF45 F3CF45 F3CF45 - - - -",
+            "- - F3CF45 F3CF45 F3CF45 - F3CE44 F3CF45 -",
+            "- - F3CF45 F3CF45 CF9F24 CF9F24 F3CF45 F3CF45 -",
+            "- - F3CF45 F3CF45 F3CF45 CF9F24 F3CF45 - -",
+            "- - - CF9F24 CF9F24 CF9F24 - - -",
+            "- - - - - - - - -",
+        ],
+        "clover": [
+            "- - - - - - - - -",
+            "- - - - - - - - -",
+            "- - - 4E9F5E 4E9F5E 4E9F5E - - -",
+            "- - 4E9F5E 4E9F5E 7DC075 4E9F5E 4E9F5E - -",
+            "- - 4E9F5E 4E9F5E 358049 72B870 4E9F5E - -",
+            "- - 4E9F5E 4E9F5E 4E9F5E 4E9F5E 4E9F5E - -",
+            "- - - 4E9F5E 4E9F5E 4E9F5E - - -",
+            "- - - - - 36804A - - -",
+            "- - - - - - - - -",
+        ],
+        "sock": [
+            "- - - - - - - - -",
+            "- - - F2553D F2553D F2553D - - -",
+            "- - - FFF9EE FFF9EE FFF9EE - - -",
+            "- - - 2F6BDB 2F6BDB 2F6BDB - - -",
+            "- - - 2F6BDB 2F6BDB 2F6BDB - - -",
+            "- - - FFF9EE FFF9EE FFF9EE FFF9EE - -",
+            "- - - F2553D FFF9EE FFF9EE F2553D F2553D -",
+            "- - - EFA08D FFF9EE FFF9EE F2553D F2553D -",
+            "- - - - - - - - -",
+        ],
+        "bottle": [
+            "- - - - - C99C6C - - -",
+            "- - - - - A8DDD2 C99C6C - -",
+            "- - - - 91CDC1 A8DDD2 - - -",
+            "- - - A8DDD2 A8DDD2 A8DDD2 - - -",
+            "- - A7DCD1 FFF9EE EADBC0 A8DDD2 - - -",
+            "- - FFFFFF B9A98B FFF9EE A8DDD2 - - -",
+            "- 7FC0B4 FFF9EE FFF9EE F9F7EC 7FC0B4 - - -",
+            "- - A8DDD2 A8DDD2 A8DDD2 - - - -",
+            "- - - - 7EC0B3 - - - -",
+        ],
+        "torch": [
+            "- - - - - - - - -",
+            "FBE796 - - - - - - - -",
+            "FBE796 FFF2BD - - E6624C - - - -",
+            "FBE796 FFF2BD FFF2BD FFE88F CC3B27 - - - -",
+            "FBE796 FBE796 FFE78E FF8A73 F2553D FFF9EE - - -",
+            "- - - - 9D2B1B F2553D F2553D F2553D -",
+            "- - - - - - B93826 F2553D -",
+            "- - - - - - - - -",
+            "- - - - - - - - -",
+        ],
+        "fallen_star": [
+            "- - F9E9A6 - - - - - -",
+            "- F9E9A6 - F9E9A6 - - - - -",
+            "- - F9E8A6 - - - - - -",
+            "- F9E9A6 - - F3CF45 - - - -",
+            "- - - - FFE88F FFE88F F3CF45 - -",
+            "- - CF9E24 F3CF45 14281F 828253 F3CF45 - -",
+            "- - - - F3CF45 F3CF45 F3CF45 - -",
+            "- - - - F3CF45 - - - -",
+            "- - - - - - - - -",
+        ],
+        "bauble": [
+            "- - - - CE9F24 - - - -",
+            "- - - - EBCA62 - - - -",
+            "- - - F2553D F2553D F2553D - - -",
+            "- - F2553D FEF1F0 F2553D F2553D F2553D - -",
+            "- F1553D F2553D F2553D F2553D F2553D F2553D - -",
+            "- - FBE9AE FFF9EE FFF9EE FFF9EE F3CF45 - -",
+            "- - F2553D F2553D F2553D F2553D F2553D - -",
+            "- - - F2553D F2553D CC3B27 - - -",
+            "- - - - - - - - -",
+        ],
+        "bell": [
+            "- - - - - - - - -",
+            "- - F2553D - CC3B27 - F2553D - -",
+            "- - F2553D F3CF45 F3CF45 F3CF45 F2553D - -",
+            "- - F3CF45 FEFBF0 F3CF45 F3CF45 F3CF45 - -",
+            "- F3CE44 F3CF45 F3CF45 F3CF45 F3CF45 F3CF45 - -",
+            "- - F3CF45 F1CC43 D9AC2C F3CF45 F3CF45 - -",
+            "- - F3CF45 F3CF45 13271E F3CF45 EBC43D - -",
+            "- - - E8C03A 14281F CF9F24 - - -",
+            "- - - - - - - - -",
+        ],
+        "key": [
+            "- - - - - - - - -",
+            "- - - - - - - - -",
+            "- E9C03A F3CF45 F3CF45 F3CF45 - - - -",
+            "- F3CF45 - - F3CF45 - - - -",
+            "- F2CD44 F3CF45 F3CF45 F3CF45 - - - -",
+            "- - CF9F24 CF9F24 - F3CF45 FDE588 - -",
+            "- - - - - - F3CF45 F3CF45 -",
+            "- - - - - - - - -",
+            "- - - - - - - - -",
+        ],
+        "snowflake": [
+            "- - - - - - - - -",
+            "- - - - DDF2FA - - - -",
+            "- - D7EEF8 - DDF2FA - 8DC4DB - -",
+            "- - BEE1EF - DDF2FA - 9FCEE2 - -",
+            "- - - - FFFFFF - - - -",
+            "- - DDF2FA - DDF2FA - C5E4F0 - -",
+            "- - DDF2FA - DDF2FA - 8EC4DB - -",
+            "- - - - DDF2FA - - - -",
+            "- - - - - - - - -",
+        ],
+    ]
+}
+
+@Suite("Finds and clothes") @MainActor
+struct Things {
+    @Test(arguments: ["stick", "frisbee", "duck", "clover", "sock", "bottle", "torch", "fallen_star", "bauble", "bell", "key", "snowflake"])
+    func matchTheApprovedDrawings(_ id: String) throws {
+        let picture = try #require(Picture(FindView(id).frame(width: 100, height: 100)))
+        var right = 0, total = 0, wrong: [String] = []
+        for (row, line) in try #require(ApprovedFinds.grids[id]).enumerated() {
+            for (column, want) in line.split(separator: " ").enumerated() {
+                let x = 6 + column * 11, y = 6 + row * 11, got = picture[x, y]
+                total += 1
+                let same: Bool
+                if want == "-" { same = got.a < 128 } else {
+                    let hex = Int(want, radix: 16)!
+                    same = got.a > 128 && abs(got.r - hex >> 16) < 40 && abs(got.g - (hex >> 8 & 255)) < 40 && abs(got.b - (hex & 255)) < 40
+                }
+                if same { right += 1 } else { wrong.append("(\(x),\(y)) want \(want) got \(String(format: "%02X%02X%02X/%d", got.r, got.g, got.b, got.a))") }
+            }
+        }
+        #expect(Double(right) / Double(total) > 0.9, "\(right) of \(total): \(wrong.prefix(12).joined(separator: ", "))")
+    }
+
+    @Test func everythingInTheCatalogueIsDrawn() throws {
+        #expect(Set(FindArt.all.keys) == Set(Finds.all.map(\.id)))
+        #expect(Set(WearArt.all.keys) == Set(Wear.allCases))
+        for find in Finds.all {
+            let ink = try #require(Picture(FindView(find.id).frame(width: 100, height: 100))).ink
+            #expect(ink.width > 35 && ink.height > 35, "\(find.id) \(ink)")
+            #expect(Picture(FindView(find.id, isGhost: true).frame(width: 40, height: 40)) != nil)
+        }
+    }
+
+    @Test(arguments: Breed.all) func clothesGoOnEveryDog(_ breed: Breed) throws {
+        for slot in Wear.Slot.allCases { for wear in Wear.allCases where wear.slot == slot {
+            let bare = try #require(Picture(DogView(breed.look, pose: .portrait, frozen: true).frame(width: 90, height: 117)))
+            let dressed = try #require(Picture(DogView(breed.look, pose: .portrait, wearing: [wear], frozen: true).frame(width: 90, height: 117)))
+            var changed = 0
+            for y in 0..<117 { for x in 0..<90 where bare[x, y] != dressed[x, y] { changed += 1 } }
+            #expect(changed > 150, "\(wear) on \(breed.name) changes \(changed)")
+        } }
+    }
+
+    @Test(arguments: Breed.all) func theMouthIsOnTheFace(_ breed: Breed) {
+        let mouth = DogView.mouth(of: breed.look)
+        #expect((0.5...0.75).contains(mouth.x) && (0.3...0.75).contains(mouth.y), "\(breed.name) \(mouth)")
+    }
+}

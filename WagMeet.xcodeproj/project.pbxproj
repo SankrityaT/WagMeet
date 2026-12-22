@@ -50,6 +50,7 @@
 		A10000000000000000000007 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000019 /* Secrets.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.example.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C30000000000000000000014 /* Widgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widgets.entitlements; sourceTree = "<group>"; };
 		A10000000000000000000009 /* WagMeet.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WagMeet.entitlements; sourceTree = "<group>"; };
 		B20000000000000000000002 /* WagMeetUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WagMeetUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C30000000000000000000002 /* WagMeetWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WagMeetWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -128,6 +129,7 @@
 				A10000000000000000000008 /* Info.plist */,
 				C30000000000000000000013 /* Widgets-Info.plist */,
 				A10000000000000000000009 /* WagMeet.entitlements */,
+				C30000000000000000000014 /* Widgets.entitlements */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -480,6 +482,7 @@
 		C3000000000000000000000B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Widgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -502,6 +505,7 @@
 		C3000000000000000000000C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Widgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;

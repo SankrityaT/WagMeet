@@ -9,10 +9,13 @@ nonisolated struct WalkAttributes: ActivityAttributes {
         var starts: Date
         var ends: Date
         var watching: Int
+        /// When the walk really began, and when your dog will have found something.
+        var scent: ClosedRange<Date>?
     }
 
     var name: String
     var look: DogLook
+    var wearing: [Wear]
 }
 
 /// The "We're home" button on the lock screen. Runs inside the app.

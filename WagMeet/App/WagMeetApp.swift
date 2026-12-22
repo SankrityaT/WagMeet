@@ -24,18 +24,13 @@ private struct LockedView: View {
     @State private var isSlow = false
 
     var body: some View {
-        VStack(spacing: 16) {
-            DogView(Breed.named("beagle").look).frame(maxWidth: 200)
-            Text("Can't open your pack yet").font(.wagHeading)
-            Text("Everything's still here. Unlock your iPhone and try again.").font(.wagBody).foregroundStyle(Tone.soft)
-            Button("Try again") { model.cameForward() }.buttonStyle(.pill(.ink))
+        Page(title: "") {
+            Picture { DogView(Breed.named("beagle").look).padding(Space.xl) }
+            Headline(title: "Can't open your pack yet", words: "Everything's still here. Unlock your iPhone and try again.")
+        } footer: {
+            Button("Try again") { model.cameForward() }.buttonStyle(.pill)
         }
-        .multilineTextAlignment(.center)
-        .foregroundStyle(Tone.ink)
-        .padding(24)
-        .readable(420)
         .opacity(isSlow ? 1 : 0)
-        .frame(maxHeight: .infinity)
         .background(Tone.paper)
         .task {
             try? await Task.sleep(for: .seconds(1))
@@ -49,7 +44,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @State private var tab = Tab.park
 
-    enum Tab: String { case park, pack, me, sniff }
+    enum Tab: String { case park, pack, finds, me, sniff }
 
     var body: some View {
         @Bindable var model = model
@@ -72,12 +67,17 @@ struct RootView: View {
     }
 
     private var tabs: some View {
-        TabView(selection: $tab) {
+        @Bindable var model = model
+        return TabView(selection: $tab) {
             SwiftUI.Tab("Park", systemImage: "tree.fill", value: Tab.park) { ParkView { tab = .sniff } }
             SwiftUI.Tab("Pack", systemImage: "pawprint.fill", value: Tab.pack) { PackView { tab = .sniff } }
-            SwiftUI.Tab(model.dogName, systemImage: "dog.fill", value: Tab.me) { MeView() }
-            SwiftUI.Tab("Sniff", systemImage: "nose.fill", value: Tab.sniff, role: .search) { SniffView { tab = .pack } }
+            SwiftUI.Tab("Finds", systemImage: "basket.fill", value: Tab.finds) { FindsView() }
+            SwiftUI.Tab(model.dogName, systemImage: "dog.fill", value: Tab.me) { MeView { tab = $0 } }
+            SwiftUI.Tab("Sniff", systemImage: "nose.fill", value: Tab.sniff, role: .search) { SniffView() }
         }
+        .onChange(of: tab) { Haptics.shared.tick() }
+        // Above the tab bar, on whichever tab you land.
+        .overlay(alignment: .bottom) { SlipBar(slip: $model.slip).padding(.horizontal, Space.page).padding(.bottom, 74) }
         #if DEBUG
         .onAppear { if let start = Demo.tab { tab = start } }
         #endif

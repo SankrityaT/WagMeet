@@ -64,6 +64,67 @@ extension WalkNote.Hello {
     }
 }
 
+extension Wear {
+    var name: String {
+        switch self {
+        case .beanie: "Bobble hat"
+        case .flowerCrown: "Flower crown"
+        case .partyHat: "Party hat"
+        case .leafHat: "A leaf"
+        case .starBoppers: "Star boppers"
+        case .shades: "Dark glasses"
+        case .heartSpecs: "Heart glasses"
+        case .goggles: "Goggles"
+        case .bandana: "Red bandana"
+        case .bowTie: "Bow tie"
+        case .rosette: "Best in park"
+        case .scarf: "Long scarf"
+        }
+    }
+
+    /// How to earn it, and how close you are.
+    func terms(_ so: (have: Int, need: Int)) -> String {
+        let ask = switch rule {
+        case .yours: "Yours from the start"
+        case let .walks(count): count == 1 ? "Go on your first walk" : "Go on \(count) walks"
+        case .pack: "Add a dog to the pack"
+        case let .company(count): "Walk with \(count) different dogs"
+        case let .set(id): "Find all six \(Self.things[id] ?? "things in a set")"
+        }
+        return so.need > 1 ? "\(ask). You're at \(so.have)." : ask
+    }
+
+    private static let things = ["sticks": "sticks", "toys": "toys", "trees": "things from the trees", "lost": "lost things", "dark": "things after dark", "cold": "cold day things"]
+}
+
+extension Wear.Slot {
+    var word: String {
+        switch self {
+        case .head: "Head"
+        case .eyes: "Eyes"
+        case .neck: "Neck"
+        }
+    }
+}
+
+extension FindSet {
+    /// Why something hasn't turned up yet.
+    var hint: String {
+        switch when {
+        case .any: "It's out there somewhere. Every walk of ten minutes or more turns something up."
+        case .evening: "Only turns up on walks after five in the evening."
+        case .winter: "Only turns up in winter."
+        }
+    }
+}
+
+extension Int {
+    /// "1 walk", "2 walks".
+    func of(_ one: String, _ many: String? = nil) -> String { "\(self) \(self == 1 ? one : many ?? one + "s")" }
+    /// Minutes after midnight, said the way this phone says it.
+    var clockTime: String { (Calendar.current.date(bySettingHour: self / 60, minute: self % 60, second: 0, of: .now) ?? .now).clock }
+}
+
 extension DogTag {
     var plainSummary: String { "\(age.word) \(breed == Breed.mixID ? "one of a kind" : breed.breedName.lowercased())" }
 }
@@ -83,4 +144,17 @@ extension [Friend] {
 
 extension Date {
     var clock: String { formatted(date: .omitted, time: .shortened) }
+
+    /// "today", "yesterday", or the date.
+    func dayWord(_ now: Date) -> String {
+        let calendar = Calendar.current
+        if calendar.isDate(self, inSameDayAs: now) { return "today" }
+        if let before = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(self, inSameDayAs: before) { return "yesterday" }
+        return formatted(.dateTime.day().month(.wide))
+    }
+}
+
+extension String {
+    /// "yesterday at the canal" at the start of a line.
+    var asOpening: String { prefix(1).uppercased() + dropFirst() }
 }

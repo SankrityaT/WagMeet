@@ -1,12 +1,15 @@
 import DogKit
 import SwiftUI
 
+/// Four steps, one frame: a picture, a line, and the way forward at the bottom.
 struct OnboardingView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step: Step
+    @State private var isForward = true
     @State private var tag: DogTag
 
-    enum Step: Int { case hello, draw, facts, promise }
+    enum Step: Int, CaseIterable { case hello, draw, facts, promise }
 
     init(start: Step = .hello, tag: DogTag? = nil) {
         _step = State(initialValue: start)
@@ -14,108 +17,84 @@ struct OnboardingView: View {
     }
 
     var body: some View {
-        ZStack {
-            switch step {
-            case .hello: hello
-            case .draw: MakerView(look: $tag.look, breed: $tag.breed) { go(.facts) }
-            case .facts: facts
-            case .promise: promise
+        NavigationStack {
+            ZStack {
+                switch step {
+                case .hello: hello.transition(turn)
+                case .draw: MakerView(look: $tag.look, breed: $tag.breed, headline: "Who are you walking?", step: step.rawValue) { go(.facts) }.transition(turn)
+                case .facts: facts.transition(turn)
+                case .promise: promise.transition(turn)
+                }
             }
-        }
-        .transition(.opacity)
-        .overlay(alignment: .topTrailing) {
-            if step == .facts || step == .promise {
-                RoundButton(title: "Back", icon: "chevron.left") { go(Step(rawValue: step.rawValue - 1) ?? .hello) }
-                    .padding(.trailing, 18).padding(.top, 6)
+            .background(Tone.paper)
+            .toolbar {
+                if step != .hello {
+                    ToolbarItem(placement: .cancellationAction) { Button("Back", systemImage: "chevron.left") { go(Step(rawValue: step.rawValue - 1) ?? .hello) } }
+                }
             }
         }
     }
+
+    private var turn: AnyTransition { reduceMotion ? .opacity : .push(from: isForward ? .trailing : .leading) }
 
     private func go(_ next: Step) {
         Haptics.shared.tap()
-        withAnimation(.snappy) { step = next }
+        isForward = next.rawValue > step.rawValue
+        withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.45, bounce: 0.1)) { step = next }
     }
 
+    private var pills: some View { ProgressPills(count: Step.allCases.count, current: step.rawValue) }
+
     private var hello: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(spacing: 0) {
-                    ZStack(alignment: .topLeading) {
-                        Scenery(sky: Sky(model.now), horizon: geo.size.height * 0.36, unit: min(max(geo.size.width / 390, 0.8), 2))
-                        Text("You know every dog at the park")
-                            .font(.display(46, .largeTitle)).minimumScaleFactor(0.5).lineLimit(4)
-                            .foregroundStyle(Sky(model.now).colours.text)
-                            .frame(maxWidth: 520, alignment: .leading)
-                            .padding(.horizontal, 24).padding(.top, geo.safeAreaInsets.top + 24)
-                            .accessibilityAddTraits(.isHeader)
-                        Parade().frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 44)
+        Page(title: "") {
+            Picture(size: .tall) {
+                GeometryReader { geo in
+                    ZStack(alignment: .bottom) {
+                        Scenery(sky: Sky(model.now), season: Season(model.now), horizon: geo.size.height * 0.42, unit: min(max(geo.size.width / 390, 0.8), 1.6))
+                        Parade().padding(.bottom, geo.size.height * 0.06)
                     }
-                    .frame(minHeight: geo.size.height * 0.66)
-                    VStack(spacing: 18) {
-                        Text("WagMeet remembers them, and tells your friends when you're heading out.").font(.wagBody).foregroundStyle(Tone.soft).multilineTextAlignment(.center)
-                        Button("Start with yours") { go(.draw) }.buttonStyle(.pill)
-                    }
-                    .padding(24)
-                    .readable(480)
-                    .background(Tone.paper, in: .rect(topLeadingRadius: 32, topTrailingRadius: 32))
-                    .padding(.top, -30)
                 }
-                .frame(minHeight: geo.size.height + geo.safeAreaInsets.top)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .ignoresSafeArea(edges: .top)
+            Headline(title: "You know every dog at the park", words: "WagMeet remembers them, shows your friends when you're heading out, and keeps everything your dog brings home.")
+        } footer: {
+            pills
+            Button("Start with yours") { go(.draw) }.buttonStyle(.pill)
         }
-        .background(Tone.paper)
     }
 
     private var facts: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                DogView(tag.look, mood: .happy, ribbon: tag.space == .needsSpace).frame(maxWidth: 200)
-                FactsForm(tag: $tag)
-            }
-            .padding(20)
-            .readable()
+        Page(title: "") {
+            Headline(title: "What's on the tag?", words: "Friends see this when you meet. It never says who you are.")
+            FactsForm(tag: $tag)
+        } footer: {
+            pills
+            Button("Next") { go(.promise) }.buttonStyle(.pill).disabled(NameFilter.check(tag.name) != .ok)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) {
-            Button("Next") { go(.promise) }.buttonStyle(.pill(.ink)).disabled(NameFilter.check(tag.name) != .ok)
-                .padding(.horizontal, 20).padding(.vertical, 12).readable().background(Tone.paper)
-        }
-        .background(Tone.paper)
     }
 
     private var promise: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                DogView(tag.look, pose: .portrait, mood: .happy).frame(maxWidth: 170).frame(maxWidth: .infinity)
-                Text("Three promises").font(.wagTitle).accessibilityAddTraits(.isHeader)
-                line("No map of you", "We never ask for your location. Not once.")
-                line("No strangers", "Nobody can find you here. Dogs join your pack when you meet in person.")
-                line("You pick who knows", "Every walk says exactly who can see it, and it's gone when you're home.")
+        Page(title: "") {
+            Picture { DogPortrait(tag: tag, wearing: [.bandana]) }
+            Headline(title: "Three promises")
+            Rows {
+                line("mappin.slash", "No map of you", "We never ask where you are. Not once.")
+                line("person.2.slash", "No strangers", "Nobody can find you here. Dogs join when you meet in person.")
+                line("eye", "You pick who knows", "Every walk names exactly who can see it.")
             }
-            .foregroundStyle(Tone.ink)
-            .padding(24)
-            .padding(.top, 20)
-            .readable()
-        }
-        .safeAreaInset(edge: .bottom) {
+        } footer: {
+            pills
             Button("Let's go") {
-                guard let clean = tag.cleaned() else { return go(.facts) }
+                guard var clean = tag.cleaned() else { return go(.facts) }
+                clean.wearing = [.bandana]
                 Haptics.shared.jingle()
                 withAnimation(.snappy) { model.change { $0.dog = clean } }
             }
-            .buttonStyle(.pill).padding(.horizontal, 20).padding(.vertical, 12).readable().background(Tone.paper)
+            .buttonStyle(.pill)
         }
-        .background(Tone.paper)
     }
 
-    private func line(_ title: String, _ words: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.wagHeading)
-            Text(words).font(.wagBody).foregroundStyle(Tone.soft)
-        }
-        .accessibilityElement(children: .combine)
+    private func line(_ icon: String, _ title: String, _ words: String) -> some View {
+        LinkRow(icon: icon, title: title, detail: words, goes: false).accessibilityElement(children: .combine)
     }
 }
 
@@ -126,19 +105,20 @@ private struct Parade: View {
 
     var body: some View {
         GeometryReader { geo in
-            let dog = min(max(geo.size.width * 0.36, 118), 210), gap = dog * 1.02, lap = gap * CGFloat(cast.count)
+            let dog = min(max(geo.size.width * 0.38, 118), 220), gap = dog * 1.02, lap = gap * CGFloat(cast.count)
             TimelineView(.animation(paused: reduceMotion)) { context in
                 let t = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
                 ZStack(alignment: .bottomLeading) {
                     ForEach(Array(cast.enumerated()), id: \.offset) { i, id in
                         let x = (CGFloat(t * 62) + CGFloat(i) * gap).truncatingRemainder(dividingBy: lap) - gap
-                        DogView(Breed.named(id).look, mood: .happy, trots: !reduceMotion, seed: i).frame(width: dog).offset(x: x)
+                        DogView(Breed.named(id).look, mood: .happy, trots: !reduceMotion, wearing: clothes(i), seed: i).frame(width: dog).offset(x: x)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             }
         }
-        .frame(height: 190)
         .accessibilityHidden(true)
     }
+
+    private func clothes(_ i: Int) -> [Wear] { [[.bandana], [], [.beanie], [.flowerCrown], [], [.shades]][i] }
 }

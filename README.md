@@ -1,6 +1,6 @@
 # WagMeet
 
-You know every dog at the park. WagMeet remembers them, and tells your friends when you're heading out.
+You know every dog at the park. WagMeet remembers them, and shows your friends when you're heading out.
 
 - **Park**: a living park showing which friends are out. One tap says you're going, and always names exactly who can see it.
 - **Pack**: every dog you've met, peeking over the fence. Add dogs from memory too.

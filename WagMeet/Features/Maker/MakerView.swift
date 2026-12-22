@@ -1,14 +1,21 @@
 import DogKit
 import SwiftUI
 
-/// Draw any dog in a few taps.
+/// Draw any dog in a few taps. The dog stays put while you change it.
 struct MakerView: View {
     @Binding var look: DogLook
     @Binding var breed: String
-    var title = "Who's this?"
+    var title = ""
+    /// The big line, when this is a step on the way to somewhere.
+    var headline: String?
+    var step: Int?
     var done = "That's my dog"
     var finish: () -> Void
+    @State private var part = Part.breed
     @State private var bounce = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    enum Part: String, CaseIterable { case breed = "Breed", face = "Face", coat = "Coat", shape = "Shape" }
 
     static let coats: [(name: String, coat: RGB)] = [
         ("Slate", RGB(0x6F8294)), ("Ginger", RGB(0xE8954A)), ("Sand", RGB(0xE3BE84)), ("Chestnut", RGB(0x8A5A3C)),
@@ -23,71 +30,72 @@ struct MakerView: View {
     var body: some View {
         GeometryReader { geo in
             let isWide = geo.size.width > geo.size.height && geo.size.width > 640
-            let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: -30))
-            layout {
-                stage
-                    .frame(maxWidth: .infinity)
-                    .frame(height: isWide ? nil : max(geo.size.height * 0.36, 190))
-                    .background(Tone.blush.ignoresSafeArea())
-                controls
-                    .background(Tone.paper, in: .rect(topLeadingRadius: 32, topTrailingRadius: isWide ? 0 : 32))
-                    .ignoresSafeArea(edges: .bottom)
-                    .frame(maxWidth: isWide ? 460 : .infinity)
+            Group {
+                if typeSize.isAccessibilitySize, !isWide {
+                    // Big words need the whole height, so everything scrolls together.
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: Space.l) { top; stage.frame(height: 200); parts; choices }.padding(.bottom, Space.l)
+                    }
+                } else if isWide {
+                    HStack(alignment: .top, spacing: Space.page) {
+                        VStack(alignment: .leading, spacing: Space.l) { top; stage }
+                        VStack(alignment: .leading, spacing: Space.l) { parts; scroller }
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: Space.l) { top; stage.frame(height: min(max(geo.size.height * 0.3, 140), 300)); parts; scroller }
+                }
             }
+            .padding(.horizontal, Space.page)
+            .padding(.top, Space.m)
+            .readable(isWide ? 980 : 560)
         }
-        .background(Tone.paper)
+        .pageFooter {
+            if let step { ProgressPills(count: OnboardingView.Step.allCases.count, current: step) }
+            Button(done, action: finish).buttonStyle(.pill)
+        }
+        .pageTitle(title)
     }
+
+    @ViewBuilder private var top: some View { if let headline { Headline(title: headline) } }
+    private var parts: some View { Pick("What to change", Part.allCases, choice: $part) { $0.rawValue } }
+    private var scroller: some View { ScrollView { choices.padding(.bottom, Space.l) }.scrollBounceBehavior(.basedOnSize) }
 
     private var stage: some View {
-        ZStack(alignment: .top) {
+        Picture(size: .fill) {
             HStack(alignment: .bottom, spacing: 0) {
-                DogView(look, pose: .portrait, mood: .happy)
-                DogView(look, seed: 3).padding(.bottom, 34)
+                DogView(look, pose: .portrait, mood: .happy).padding(.bottom, -6)
+                DogView(look, seed: 3).padding(.bottom, 12)
             }
             .frame(maxWidth: 440)
-            .padding(.top, 58)
-            .padding(.horizontal, 20)
+            .padding(.top, Space.page)
+            .padding(.horizontal, Space.m)
             .frame(maxHeight: .infinity, alignment: .bottom)
             .phaseAnimator([1, 1.05, 1], trigger: bounce) { $0.scaleEffect($1, anchor: .bottom) } animation: { _ in .spring(duration: 0.25, bounce: 0.5) }
-            Text(title)
-                .font(.wagTitle).lineLimit(1).minimumScaleFactor(0.5)
-                .foregroundStyle(Tone.onBright)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24).padding(.top, 8)
-                .accessibilityAddTraits(.isHeader)
         }
     }
 
-    private var controls: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                Choices(title: "Start from") {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 10) {
-                            ForEach(Breed.all) { option in breedCard(option) }
-                        }
-                    }
-                    .scrollClipDisabled()
+    private var choices: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            switch part {
+            case .breed:
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 140 : 98), spacing: Space.s)], spacing: Space.s) {
+                    ForEach(Breed.all) { option in breedCard(option) }
                 }
-                picker("Ears", DogLook.Ears.allCases, \.ears) { $0.word }
-                swatches("Coat", Self.coats, \.coat)
-                picker("Markings", DogLook.Marking.allCases, \.marking) { $0.word }
-                if ![.plain, .spots, .dusky].contains(look.marking) || look.tail == .plume { swatches("Markings colour", Self.lights, \.light) }
-                picker("Shape", DogLook.Build.allCases, \.build) { $0.word }
-                picker("Tail", DogLook.Tail.allCases, \.tail) { $0.word }
-                picker("Fur", DogLook.Coat.allCases, \.fur) { $0 == .fluffy ? "Fluffy" : "Smooth" }
-                picker("Eyes", [false, true], \.blueEyes) { $0 ? "Blue" : "Brown" }
                 swatches("Collar", Self.collars, \.collar)
+            case .face:
+                picker("Ears", DogLook.Ears.allCases, \.ears) { $0.word }
+                picker("Markings", DogLook.Marking.allCases, \.marking) { $0.word }
+                picker("Eyes", [false, true], \.blueEyes) { $0 ? "Blue" : "Brown" }
+            case .coat:
+                swatches("Colour", Self.coats, \.coat)
+                if ![.plain, .spots, .dusky].contains(look.marking) || look.tail == .plume { swatches("Markings colour", Self.lights, \.light) }
+                picker("Fur", DogLook.Coat.allCases, \.fur) { $0 == .fluffy ? "Fluffy" : "Smooth" }
+            case .shape:
+                picker("Build", DogLook.Build.allCases, \.build) { $0.word }
+                picker("Tail", DogLook.Tail.allCases, \.tail) { $0.word }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 24)
-            .padding(.bottom, 12)
-            .readable()
         }
-        .safeAreaInset(edge: .bottom) {
-            Button(done, action: finish).buttonStyle(.pill(.ink)).padding(.horizontal, 20).padding(.vertical, 12).readable()
-                .background(Tone.paper)
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func set<Value: Equatable>(_ path: WritableKeyPath<DogLook, Value>, _ value: Value) {
@@ -97,56 +105,38 @@ struct MakerView: View {
     }
 
     private func breedCard(_ option: Breed) -> some View {
-        Button {
+        let isOn = breed == option.id
+        return Button {
             Haptics.shared.tap()
             breed = option.id
             withAnimation(.snappy) { look = option.look }
             bounce += 1
         } label: {
             VStack(spacing: 0) {
-                DogView(option.look, pose: .peeking, frozen: true).frame(width: 66).padding(.top, 8)
+                DogView(option.look, pose: .peeking, frozen: true).frame(width: 66).padding(.top, 10)
                     .frame(height: 74, alignment: .top).clipped()
-                Text(option.name).font(.wagSmall).lineLimit(2, reservesSpace: true).multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.8)
+                Text(option.name).font(.wagTiny).lineLimit(2, reservesSpace: true).multilineTextAlignment(.center)
                     .foregroundStyle(Tone.ink).padding(.horizontal, 6).padding(.vertical, 7)
             }
-            .frame(width: 98)
-            .background(breed == option.id ? Tone.ball.opacity(0.45) : Tone.card)
-            .clipShape(.rect(cornerRadius: 22))
-            .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(breed == option.id ? Tone.ink : Tone.line, lineWidth: 2) }
+            .frame(maxWidth: .infinity)
+            .background(Tone.sunk)
+            .clipShape(.rect(cornerRadius: Corner.small))
+            .overlay { if isOn { RoundedRectangle(cornerRadius: Corner.small).strokeBorder(Tone.ink, lineWidth: 2.5) } }
         }
         .buttonStyle(.press)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityLabel(option.name)
-        .accessibilityAddTraits(breed == option.id ? .isSelected : [])
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     private func picker<Value: Hashable>(_ title: String, _ options: [Value], _ path: WritableKeyPath<DogLook, Value>, word: @escaping (Value) -> String) -> some View {
-        Choices(title: title) {
+        Titled(title: title) {
             Wrap { ForEach(options, id: \.self) { option in Chip(title: word(option), isOn: look[keyPath: path] == option) { set(path, option) } } }
         }
     }
 
     private func swatches(_ title: String, _ options: [(name: String, coat: RGB)], _ path: WritableKeyPath<DogLook, RGB>) -> some View {
-        Choices(title: title) {
-            Wrap(spacing: 10) {
-                ForEach(options, id: \.name) { option in
-                    let isOn = look[keyPath: path] == option.coat
-                    Button {
-                        Haptics.shared.tick()
-                        set(path, option.coat)
-                    } label: {
-                        Circle().fill(Color(option.coat)).frame(width: 36, height: 36)
-                            .overlay { Circle().strokeBorder(Tone.line, lineWidth: 1) }
-                            .padding(5)
-                            .overlay { Circle().strokeBorder(isOn ? Tone.ink : .clear, lineWidth: 3) }
-                            .contentShape(.circle)
-                    }
-                    .buttonStyle(.press)
-                    .accessibilityLabel(option.name)
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                }
-            }
+        Titled(title: title) {
+            Wrap { ForEach(options, id: \.name) { option in Swatch(name: option.name, colour: option.coat, isOn: look[keyPath: path] == option.coat) { set(path, option.coat) } } }
         }
     }
 }

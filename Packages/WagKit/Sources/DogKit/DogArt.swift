@@ -11,6 +11,7 @@ struct DogArt {
     var gaze = CGPoint.zero
     var motion = DogMotion.still
     var ribbon = false
+    var wearing: [Wear] = []
 
     static let ink = RGB(0x14281F)
 
@@ -89,6 +90,18 @@ struct DogArt {
 
         if standing == nil { hangingEars(canvas) }
         face(canvas)
+
+        guard !wearing.isEmpty else { return }
+        var worn = canvas
+        worn.translateBy(x: gaze.x * 0.9, y: gaze.y)
+        dress(worn, .eyes)
+        // A poodle's hat sits on top of the hair.
+        if look.ears == .curly { worn.translateBy(x: 0, y: -20) }
+        dress(worn, .head)
+    }
+
+    private func dress(_ canvas: GraphicsContext, _ slot: Wear.Slot) {
+        for item in wearing where item.slot == slot { WearArt.all[item]?.draw(canvas) }
     }
 
     private func markings(_ canvas: GraphicsContext) {
@@ -234,6 +247,7 @@ struct DogArt {
         c.fill(Path(CGRect(x: -40, y: 26, width: 80, height: 34)), with: .color(coat))
         if showsCollar {
             collar(c, Path(svg: "M-43,40Q0,72 43,40L46,55Q0,88 -46,55Z"), bell: CGPoint(x: 0, y: 76), size: 10)
+            dress(c, .neck)
         }
         var h = c
         h.translateBy(x: 0, y: motion.bob)
@@ -289,7 +303,18 @@ struct DogArt {
         h = turned(h, motion.tilt, around: CGPoint(x: 0, y: 40))
         h.scaleBy(x: f.head, y: f.head)
         collar(h, Path(svg: "M-38,34Q2,66 42,30L44,44Q4,78 -40,48Z"), bell: CGPoint(x: 8, y: 64), size: 8.5)
+        var neck = h
+        neck.translateBy(x: 6, y: -4)
+        neck.scaleBy(x: 0.86, y: 0.86)
+        dress(neck, .neck)
         head(h)
+    }
+
+    /// Where the mouth is when standing, so there can be something in it.
+    var mouth: UnitPoint {
+        let f = frame, top = Self.ground - f.legs - f.depth
+        let across = 54 + f.length + (Double(gaze.x) * 1.45 + 6) * f.head, down = 4 + top + 16 * f.head
+        return UnitPoint(x: across / Double(Self.standingSize.width), y: down / Double(Self.standingSize.height))
     }
 
     private func torso(_ c: GraphicsContext, x0: Double, x1: Double, top: Double, bottom: Double, depth: Double, legs: Double) {

@@ -145,7 +145,7 @@ struct Sharing {
         luna.meet(bean, buddy: true); bean.meet(luna, buddy: true)
         luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
         try await luna.send(relay); try await bean.collect(relay)
-        luna.wag.endWalk()
+        luna.wag.endWalk(now: now)
         try await luna.send(relay); try await bean.collect(relay)
         #expect(bean.wag.friends.first?.incoming == nil)
     }
@@ -215,8 +215,17 @@ struct Clock {
     }
 
     @Test func diaryKeepsTheDayOnly() {
-        var wag = Wag(); wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
+        var wag = Wag(); wag.startWalk(.walk(park: "Willow Park", starts: now, leavingNow: true), now: now)
+        #expect(wag.walks.isEmpty && wag.outSince == now)
+        wag.endWalk(now: now.addingTimeInterval(60))
         #expect(wag.walks.first?.day == Calendar.current.startOfDay(for: now))
+        #expect(wag.outSince == nil, "the time is forgotten")
+    }
+
+    @Test func aWalkThatNeverHappenedIsNotWrittenDown() {
+        var wag = Wag(); wag.startWalk(.walk(park: "Willow Park", starts: now.addingTimeInterval(7200)), now: now)
+        let find = wag.endWalk(now: now.addingTimeInterval(600))
+        #expect(find == nil && wag.walks.isEmpty && wag.myWalk == nil)
     }
 }
 
@@ -287,5 +296,225 @@ struct Storage {
         #expect(try vault.load() == luna.wag)
         try vault.erase(); try vault.erase()
         #expect(try vault.load() == nil)
+    }
+}
+
+/// The same rolls every time.
+private struct LoadedDice: RandomNumberGenerator {
+    var state: UInt64
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var x = state
+        x = (x ^ (x >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        x = (x ^ (x >> 27)) &* 0x94D0_49BB_1331_11EB
+        return x ^ (x >> 31)
+    }
+}
+
+private func date(_ text: String) -> Date {
+    let parts = text.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+    return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: parts[3], minute: parts[4]))!
+}
+
+private extension Wag {
+    /// A whole walk, out and back.
+    @discardableResult
+    mutating func goOut(_ start: Date, minutes: Double, park: String = "Willow Park", dice: inout LoadedDice, region: String = "US") -> Find? {
+        startWalk(.walk(park: park, starts: start, leavingNow: true), now: start)
+        return endWalk(now: start.addingTimeInterval(minutes * 60), using: &dice, region: region)
+    }
+}
+
+@Suite("What a dog brings home")
+struct Finding {
+    @Test func tenMinutesIsLongEnough() throws {
+        var wag = Wag(), dice = LoadedDice(state: 1)
+        let short = wag.goOut(date("2026-07-01 10:07"), minutes: 9, dice: &dice)
+        #expect(short == nil && wag.found.isEmpty && wag.walks.count == 1)
+        let result = wag.goOut(date("2026-07-02 10:07"), minutes: 10, dice: &dice)
+        let long = try #require(result)
+        #expect(wag.found.count == 1 && wag.atTheDoor == [long.id])
+        #expect(wag.walks[0].finds == [long.id])
+        wag.pickUp(long.id)
+        #expect(wag.atTheDoor.isEmpty && wag.found.count == 1)
+    }
+
+    @Test func threeADayIsPlenty() {
+        var wag = Wag(), dice = LoadedDice(state: 2)
+        for hour in 8...13 { wag.goOut(date("2026-07-01 \(hour):00"), minutes: 20, dice: &dice) }
+        #expect(wag.atTheDoor.count == 3)
+        #expect(wag.walks.count == 1 && wag.walks[0].times == 6 && wag.walkTotal == 6)
+        wag.startWalk(.walk(park: "Willow Park", starts: date("2026-07-01 15:00"), leavingNow: true), now: date("2026-07-01 15:00"))
+        #expect(wag.scent(date("2026-07-01 15:05")) == nil, "nothing to promise")
+        wag.endWalk(now: date("2026-07-01 15:01"))
+        wag.goOut(date("2026-07-02 09:00"), minutes: 20, dice: &dice)
+        #expect(wag.atTheDoor.count == 4)
+    }
+
+    @Test func someThingsOnlyTurnUpInTheirOwnTime() {
+        var noon = Wag(), night = Wag(), winter = Wag(), dice = LoadedDice(state: 3)
+        for day in 1...28 {
+            noon.goOut(date("2026-07-\(day) 12:00"), minutes: 20, dice: &dice)
+            night.goOut(date("2026-07-\(day) 21:00"), minutes: 20, dice: &dice)
+            winter.goOut(date("2027-01-\(day) 12:00"), minutes: 20, dice: &dice)
+        }
+        func sets(_ wag: Wag) -> Set<String> { Set(wag.found.keys.compactMap { Finds.set(of: $0)?.id }) }
+        #expect(!sets(noon).contains("dark") && !sets(noon).contains("cold"))
+        #expect(sets(night).contains("dark") && !sets(night).contains("cold"))
+        #expect(sets(winter).contains("cold") && !sets(winter).contains("dark"))
+    }
+
+    @Test(arguments: Array(UInt64(1)...20)) func everythingCanBeFoundInTheEnd(_ seed: UInt64) {
+        var wag = Wag(), dice = LoadedDice(state: seed)
+        var day = date("2026-01-01 18:00"), walks = 0
+        while wag.found.count < Finds.all.count, walks < 700 {
+            wag.goOut(day, minutes: 30, dice: &dice)
+            day = Calendar.current.date(byAdding: .day, value: 1, to: day)!
+            walks += 1
+        }
+        #expect(wag.found.count == 36, "\(wag.found.count) after \(walks) walks")
+        #expect(Wear.allCases.filter { !wag.closet.contains($0) }.allSatisfy { [.partyHat, .heartSpecs].contains($0) }, "the rest take friends")
+    }
+
+    @Test func rareThingsStayRareButNotForever() {
+        var dice = LoadedDice(state: 9), rare = 0
+        for _ in 0..<4000 {
+            let find = Finds.pick(have: [], evening: false, winter: false, sinceRare: 0, using: &dice)
+            if find.isRare { rare += 1 }
+        }
+        #expect((200...380).contains(rare))
+        let overdue = Finds.pick(have: [], evening: false, winter: false, sinceRare: 9, using: &dice)
+        #expect(overdue.isRare)
+    }
+
+    @Test func aWalkThatRanOutStillCounts() {
+        var wag = Wag()
+        let start = date("2026-07-01 23:30")
+        wag.startWalk(.walk(park: "Willow Park", starts: start, leavingNow: true), now: start)
+        wag.expire(date("2026-07-04 08:00"))
+        #expect(wag.myWalk == nil && wag.walks.map(\.day) == [Calendar.current.startOfDay(for: start)] && wag.atTheDoor.count == 1)
+    }
+
+    @Test func scentGrowsOverTenMinutes() {
+        var wag = Wag()
+        #expect(wag.scent(now) == nil)
+        let start = date("2026-07-01 10:14")
+        wag.startWalk(.walk(park: "Willow Park", starts: start, leavingNow: true), now: start)
+        #expect(wag.scent(start) == 0 && wag.scent(start.addingTimeInterval(300)) == 0.5 && wag.scent(start.addingTimeInterval(3000)) == 1)
+    }
+
+    @Test func theCatalogueIsInOrder() {
+        #expect(Finds.sets.count == 6 && Finds.sets.allSatisfy { $0.finds.count == 6 && $0.finds.count(where: \.isRare) == 1 })
+        #expect(Set(Finds.all.map(\.id)).count == 36 && Set(Finds.all.map(\.name)).count == 36)
+    }
+}
+
+@Suite("Dressing up")
+struct Closet {
+    @Test func clothesAreEarnedAndStayEarned() {
+        var wag = Wag(), dice = LoadedDice(state: 4)
+        wag.dog = tag("Luna")
+        #expect(wag.closet == [.bandana])
+        wag.wear([.beanie, .bandana])
+        #expect(wag.dog?.wearing == [.bandana], "not earned yet")
+        for day in 1...10 { wag.goOut(date("2026-07-\(day) 12:00"), minutes: 3, dice: &dice) }
+        #expect(wag.closet.isSuperset(of: [.bowTie, .flowerCrown, .beanie]) && !wag.closet.contains(.shades))
+        #expect(wag.newInCloset.contains(.beanie))
+        wag.openCloset()
+        #expect(wag.newInCloset.isEmpty)
+        for walk in wag.walks { wag.deleteWalk(walk.id) }
+        wag.wear([.beanie, .flowerCrown, .bowTie])
+        #expect(wag.dog?.wearing == [.beanie, .bowTie], "one thing in each place")
+    }
+
+    @Test func friendsSeeTheOutfit() throws {
+        let me = Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation, them = Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation
+        var dressed = tag("Luna")
+        dressed.wearing = [.beanie, .shades, .scarf]
+        let code = try Sniff(tag: dressed, key: them).code()
+        #expect(code.count <= Sniff.maxLength)
+        #expect(try Sniff.read(code, me: me).tag.wearing == [.beanie, .shades, .scarf])
+    }
+
+    @Test func clothesFromTheFutureAreLeftOut() throws {
+        let json = try JSONEncoder().encode(tag("Luna"))
+        var loose = try #require(JSONSerialization.jsonObject(with: json) as? [String: Any])
+        loose["wearing"] = ["jetpack", "scarf", "scarf", "bandana"]
+        #expect(try JSONDecoder().decode(DogTag.self, from: JSONSerialization.data(withJSONObject: loose)).wearing == [.scarf])
+        loose["wearing"] = nil
+        #expect(try JSONDecoder().decode(DogTag.self, from: JSONSerialization.data(withJSONObject: loose)).wearing.isEmpty)
+    }
+}
+
+@Suite("Looking back")
+struct LookingBack {
+    @Test func weekMonthAndFavourites() throws {
+        var luna = Phone("Luna"), dice = LoadedDice(state: 5)
+        luna.meet(Phone("Bean"), buddy: true); luna.meet(Phone("Mochi"), buddy: true)
+        for day in [3, 5, 9] { luna.wag.goOut(date("2026-07-\(day) 12:00"), minutes: 3, dice: &dice) }
+        luna.wag.goOut(date("2026-06-30 12:00"), minutes: 3, park: "The canal", dice: &dice)
+        #expect(luna.wag.walks.map(\.day) == luna.wag.walks.map(\.day).sorted(by: >), "newest first")
+        #expect(luna.wag.favouritePark == "Willow Park" && luna.wag.walks(inMonthOf: date("2026-07-20 12:00")).count == 3)
+        let mochi = try #require(luna.wag.friends.last)
+        for walk in luna.wag.walks.prefix(2) { luna.wag.toggle(mochi.id, on: walk.id) }
+        luna.wag.toggle(luna.wag.friends[0].id, on: luna.wag.walks[0].id)
+        #expect(luna.wag.bestBuddy?.tag.name == "Mochi")
+        let week = luna.wag.week(date("2026-07-09 13:00"))
+        #expect(week.count == 7 && week.contains { $0.walked })
+    }
+
+    @Test func forgettingCanBeUndone() throws {
+        var luna = Phone("Luna"), dice = LoadedDice(state: 6)
+        luna.meet(Phone("Bean"), buddy: true); luna.meet(Phone("Mochi"), buddy: false)
+        luna.wag.goOut(date("2026-07-01 12:00"), minutes: 3, dice: &dice)
+        let bean = luna.wag.friends[0].id, walk = luna.wag.walks[0].id
+        luna.wag.toggle(bean, on: walk)
+        luna.wag.setHuman("  Priya  ", of: bean)
+        #expect(luna.wag.friends[0].human == "Priya")
+        let before = luna.wag
+        let forgotten = luna.wag.forget(bean)
+        let gone = try #require(forgotten)
+        #expect(luna.wag.friends.count == 1 && luna.wag.walks[0].friends.isEmpty)
+        luna.wag.putBack(gone)
+        #expect(luna.wag == before)
+        let torn = luna.wag.deleteWalk(walk)
+        let page = try #require(torn)
+        #expect(luna.wag.walks.isEmpty)
+        luna.wag.putBack(page)
+        #expect(luna.wag == before)
+    }
+
+    @Test func aPersonsNameNeverTravels() async throws {
+        let relay = NosyRelay()
+        var luna = Phone("Luna"), bean = Phone("Bean")
+        luna.meet(bean, buddy: true); bean.meet(luna, buddy: true)
+        luna.wag.setHuman("Priya", of: luna.wag.friends[0].id)
+        luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
+        let note = try JSONEncoder().encode(luna.wag.note(for: luna.wag.friends[0], now: now)), tag = try JSONEncoder().encode(luna.sniff.tag)
+        #expect(note.range(of: Data("Priya".utf8)) == nil && tag.range(of: Data("Priya".utf8)) == nil)
+        try await luna.send(relay); try await bean.collect(relay)
+        #expect(bean.wag.friends[0].human == nil)
+    }
+
+    @Test func anOldFileStillOpens() throws {
+        var luna = Phone("Luna"); luna.meet(Phone("Bean"), buddy: true)
+        let json = try JSONEncoder().encode(luna.wag)
+        var loose = try #require(JSONSerialization.jsonObject(with: json) as? [String: Any])
+        for key in ["hasSeasons", "reminders", "outSince", "found", "atTheDoor", "closet", "newInCloset", "sinceRare", "lastFindDay", "findsThatDay"] { loose[key] = nil }
+        let page: [String: Any] = ["id": UUID().uuidString, "day": 1000, "park": "Willow Park", "friends": [String]()]
+        loose["walks"] = [page]
+        let old = try JSONDecoder().decode(Wag.self, from: JSONSerialization.data(withJSONObject: loose))
+        #expect(old.friends == luna.wag.friends && old.walks.first?.times == 1 && old.closet == [.bandana] && old.hasSeasons)
+    }
+
+    @Test func remindersKnowTheirDays() {
+        #expect(!Reminders().isOn)
+        let some = Reminders(morning: 480, evening: 1080, days: [2, 7])
+        #expect(some.isOn && some.slots.map(\.day) == [2, 2, 7, 7] && some.slots.map(\.minute) == [480, 1080, 480, 1080])
+    }
+
+    @Test func seasonsKnowWhichWayUpTheyAre() {
+        #expect(Season(date("2026-12-22 12:00"), region: "US") == .winter && Season(date("2026-12-22 12:00"), region: "AU") == .summer)
+        #expect(Season(date("2026-04-02 12:00"), region: "IN") == .spring && Season(date("2026-10-02 12:00"), region: nil) == .autumn)
     }
 }

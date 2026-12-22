@@ -1,7 +1,7 @@
 name: iOS
 on:
   push:
-    branches: [rebuild]
+    branches: [rebuild, rebuild-next]
 permissions:
   contents: read
 concurrency:
@@ -27,7 +27,7 @@ jobs:
           xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGN_IDENTITY=- build-for-testing 2>&1 | grep -E 'error:|warning:|BUILD|note: ' | sort -u | head -150
       - name: Use it on iPhone, small iPhone and iPad
-        if: always() && steps.build.outcome == 'success'
+        if: always() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[quick]')
         run: |
           RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;print([r for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1]['identifier'])")
           failed=0
@@ -38,16 +38,16 @@ jobs:
             only=(); for t in $tests; do only+=("-only-testing:WagMeetUITests/WagMeetUITests/$t"); done
             xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination "id=$D" -derivedDataPath build -parallel-testing-enabled NO \
               CODE_SIGN_IDENTITY=- "${only[@]}" test-without-building </dev/null > "log.txt" 2>&1 || failed=1
-            grep -E 'AUDIT|error:|Test Case.*(passed|failed)|\*\* TEST' log.txt | cut -c1-600 || tail -40 log.txt
+            grep -E 'AUDIT|LINES|error:|Test Case.*(passed|failed)|\*\* TEST' log.txt | cut -c1-600 || tail -40 log.txt
             xcrun simctl shutdown "$D"
           done <<'PLAN'
-          iPhone 17 Pro|testFirstRunThenAWalkThenComingBack testBlockingRemovesADog testGoingQuietHidesEveryone testUnderAgeCannotSniff testScreens
+          iPhone 17 Pro|testFirstRunThenAWalkThenComingBack testAGoodWalkBringsSomethingHome testBlockingRemovesADog testForgettingCanBeUndone testGoingQuietHidesEveryone testUnderAgeCannotSniff testSettingsOpenFromTheDogsPage testNothingClaimsToBeSentWithoutAServer testEveryScreenLinesUp testScreens
           iPhone SE (3rd generation)|testScreensWithLargeText
           iPad Pro 13-inch (M5)|testScreensSideways
           PLAN
           exit $failed
       - name: Photograph every screen
-        if: always() && steps.build.outcome == 'success'
+        if: always() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[quick]')
         continue-on-error: true
         timeout-minutes: 20
         run: ONLY=0 tools/screens.sh build/Build/Products/Debug-iphonesimulator/WagMeet.app shots

@@ -8,54 +8,48 @@ struct TagView: View {
     var goSniff: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @State private var isBlocking = false
-    @State private var isForgetting = false
+    @State private var question: Question?
     @State private var isAsking = false
+    @State private var isNaming = false
     @State private var said: WalkNote.Hello?
 
     private var friend: Friend? { model.wag.friends.first { $0.id == id } }
 
     var body: some View {
-        GeometryReader { geo in
-            let isWide = geo.size.width > geo.size.height && geo.size.width > 640
-            ScrollView {
-                if let friend {
-                    let layout = isWide ? AnyLayout(HStackLayout(alignment: .center, spacing: 12)) : AnyLayout(VStackLayout(spacing: 22))
-                    layout {
-                        HangingTag(tag: friend.tag, size: min(geo.size.width * (isWide ? 0.42 : 0.8), geo.size.height * (isWide ? 0.7 : 0.42), 400))
-                            .frame(maxWidth: .infinity)
-                        details(friend).padding(.horizontal, 22).readable(480)
+        Page(title: "") {
+            if let friend {
+                Picture(size: .tall) {
+                    GeometryReader { geo in
+                        HangingTag(tag: friend.tag, size: min(geo.size.width * 0.64, geo.size.height * 0.68))
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     }
-                    .padding(.bottom, 28)
-                    .frame(minHeight: geo.size.height, alignment: isWide ? .center : .top)
+                }
+                about(friend)
+                if friend.isWalkBuddy, !model.wag.isQuiet, model.sharing != .notSetUp { hellos(friend) }
+                if !friend.hasSniffed {
+                    Text("This tag is only on your phone. \(friend.tag.name)'s human doesn't know about it, so nothing is shared.")
+                        .font(.wagBody).foregroundStyle(Tone.soft)
+                    Button("Sniff to make it official") { dismiss(); goSniff() }.buttonStyle(.pill)
                 }
             }
-            .scrollBounceBehavior(.basedOnSize)
         }
-        .background(Tone.pine.ignoresSafeArea())
-        .environment(\.colorScheme, .dark)
-        .navigationBarBackButtonHidden()
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) { Button("Close", systemImage: "xmark") { dismiss() } }
-            ToolbarItem(placement: .topBarTrailing) { menu }
-        }
-        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-        .confirmationDialog("Block \(friend?.tag.name ?? "this dog")?", isPresented: $isBlocking, titleVisibility: .visible) {
-            Button("Block", role: .destructive) { remove(blocking: true) }
-        } message: { Text("They leave your pack, can't see your walks, and can't be sniffed back in. They aren't told.") }
-        .confirmationDialog("Forget \(friend?.tag.name ?? "this dog")?", isPresented: $isForgetting, titleVisibility: .visible) {
-            Button("Forget", role: .destructive) { remove(blocking: false) }
-        } message: { Text("Their tag and your shared diary notes go. They aren't told.") }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
+        .asks($question)
         .sheet(isPresented: $isAsking) { GrownUpSheet() }
+        .sheet(isPresented: $isNaming) { if let friend { HumanSheet(friend: friend) } }
     }
 
     private var menu: some View {
         Menu("More", systemImage: "ellipsis") {
-            if let friend, friend.hasSniffed {
-                if let mail = Support.report(friend) { Link(destination: mail) { Label("Report a problem", systemImage: "flag") } }
-                Button("Block", systemImage: "hand.raised", role: .destructive) { isBlocking = true }
+            if let friend {
+                if friend.hasSniffed {
+                    if let mail = Support.report(friend) { Link(destination: mail) { Label("Report a problem", systemImage: "flag") } }
+                    Button("Block", systemImage: "hand.raised", role: .destructive) {
+                        question = Question(title: "Block \(friend.tag.name)?", words: "They leave your pack, can't see your walks, and can't be sniffed back in. They aren't told.", yes: "Block \(friend.tag.name)", no: "Never mind") { remove(blocking: true) }
+                    }
+                }
+                Button("Forget", systemImage: "trash", role: .destructive) { remove(blocking: false) }
             }
-            Button("Forget", systemImage: "trash", role: .destructive) { isForgetting = true }
         }
     }
 
@@ -66,30 +60,19 @@ struct TagView: View {
         model.remove(friend, blocking: blocking)
     }
 
-    @ViewBuilder private func details(_ friend: Friend) -> some View {
-        VStack(spacing: 18) {
-            VStack(spacing: 5) {
-                Text(friend.metAt.map { "Met at \($0)" } ?? "\(friend.tag.name), from memory").font(.wagHeading)
-                Text(when(friend)).font(.wagBody).foregroundStyle(Tone.soft)
-            }
-            .multilineTextAlignment(.center)
-
-            if friend.hasSniffed {
-                buddy(friend)
-                if friend.isWalkBuddy, !model.wag.isQuiet { hellos(friend) }
-            } else {
-                Text("This tag is only on your phone. \(friend.tag.name)'s human doesn't know about it, so nothing is shared.")
-                    .font(.wagBody).foregroundStyle(Tone.soft).multilineTextAlignment(.center)
-                Button("Sniff to make it official") { dismiss(); goSniff() }.buttonStyle(.pill)
-            }
+    private func about(_ friend: Friend) -> some View {
+        let count = model.wag.walkCount(with: friend.id)
+        return Rows {
+            if friend.hasSniffed { buddy(friend) }
+            Button { isNaming = true } label: { LinkRow(icon: "person.fill", title: "\(friend.tag.name)'s human", value: friend.human ?? "Add a name") }.buttonStyle(.row)
+            LinkRow(icon: "calendar", title: count == 0 ? "No walks together yet" : count.of("walk") + " together", detail: met(friend), goes: false)
         }
-        .foregroundStyle(Tone.ink)
     }
 
-    private func when(_ friend: Friend) -> String {
-        let count = model.wag.walkCount(with: friend.id)
-        let met = friend.metOn.formatted(.dateTime.day().month(.wide))
-        return count == 0 ? met : "\(met). \(count) \(count == 1 ? "walk" : "walks") together."
+    private func met(_ friend: Friend) -> String {
+        let day = friend.metOn.dayWord(model.now)
+        let place = friend.metAt.map { " at \($0)" } ?? ""
+        return friend.hasSniffed ? "Met\(place), \(day)" : "Added from memory, \(day)"
     }
 
     private func buddy(_ friend: Friend) -> some View {
@@ -97,21 +80,26 @@ struct TagView: View {
             guard model.wag.isAdult else { isAsking = true; return }
             on ? Haptics.shared.jingle() : Haptics.shared.off()
             model.change { $0.setWalkBuddy(friend.id, on) }
-        })) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Walk buddies").font(.wagName)
-                Text(friend.isWalkBuddy ? "\(friend.tag.name) sees your walks. You'll see theirs once they switch you on too." : "\(friend.tag.name) can't see your walks.")
-                    .font(.wagSmall).foregroundStyle(Tone.soft)
-            }
-        }
-        .tint(Tone.meadow)
-        .padding(18)
-        .background(Tone.card, in: .rect(cornerRadius: 26))
-        .animation(.snappy, value: friend.isWalkBuddy)
+        })) { RowWords(icon: friend.isWalkBuddy ? "eye" : "eye.slash", title: "Walk buddies", detail: buddyWords(friend)) }
+            .tint(Tone.leaf)
+            .rowRoom()
+    }
+
+    private func buddyWords(_ friend: Friend) -> String {
+        guard friend.isWalkBuddy else { return "\(friend.tag.name) can't see your walks" }
+        if model.sharing == .notSetUp { return "Ready for when sharing is switched on. Nothing is sent yet." }
+        return "\(friend.tag.name) sees your walks. You'll see theirs once they switch you on too."
+    }
+
+    private var helloWords: String {
+        if said == nil { return "They'll see it next time they open WagMeet." }
+        if model.isSending { return "Sending" }
+        return model.sharing == .trouble ? "Not sent yet. We'll keep trying while WagMeet is open." : "Sent. They'll see it next time they open WagMeet."
     }
 
     private func hellos(_ friend: Friend) -> some View {
-        Choices(title: said == nil ? "Send a hello" : "Sent. They'll see it next time they open WagMeet.") {
+        Card {
+            CardTitle(title: "Say hello")
             Wrap {
                 ForEach(WalkNote.Hello.allCases, id: \.self) { hello in
                     Chip(title: hello.word, isOn: said == hello) {
@@ -121,7 +109,34 @@ struct TagView: View {
                     }
                 }
             }
+            Text(helloWords).font(.wagSmall).foregroundStyle(Tone.soft)
         }
+    }
+}
+
+/// What the dog's person is called. For you, because everyone forgets.
+struct HumanSheet: View {
+    let friend: Friend
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+
+    var body: some View {
+        Page(title: "\(friend.tag.name)'s human") {
+            Headline(title: "Who's that again?", words: "Just a first name, for you. It stays on this phone, and they never see it.")
+            Field(title: "Name", hint: "Priya", text: $name, focuses: true, submit: save)
+        } footer: {
+            Button("Save", action: save).buttonStyle(.pill)
+        }
+        .closable { dismiss() }
+        .presentationDetents([.medium, .large])
+        .onAppear { name = friend.human ?? "" }
+        .onChange(of: name) { if name.count > Friend.maxHuman { name = String(name.prefix(Friend.maxHuman)) } }
+    }
+
+    private func save() {
+        model.change { $0.setHuman(name, of: friend.id) }
+        dismiss()
     }
 }
 
@@ -199,16 +214,17 @@ struct HangingTag: View {
         ZStack {
             brass
             VStack(spacing: size * 0.005) {
-                DogView(tag.look, pose: .portrait, mood: .happy, ribbon: tag.space == .needsSpace)
+                DogView(tag, pose: .portrait, mood: .happy)
                     .frame(width: size * 0.5)
                     .frame(height: size * 0.56, alignment: .top)
-                    .clipped()
+                    // Cut off at the shoulders, with room above for a hat.
+                    .mask { Rectangle().padding(.top, -size * 0.14) }
                 Text(tag.name).font(.custom("BagelFatOne-Regular", fixedSize: size * 0.145))
                     .lineLimit(1).minimumScaleFactor(0.45).frame(width: size * 0.66)
             }
             .offset(y: size * 0.005)
         }
-        .foregroundStyle(Tone.onBright)
+        .foregroundStyle(Tone.onBall)
     }
 
     private var back: some View {
@@ -220,7 +236,7 @@ struct HangingTag: View {
             .multilineTextAlignment(.center)
             .frame(width: size * 0.68)
         }
-        .foregroundStyle(Tone.onBright)
+        .foregroundStyle(Tone.onBall)
     }
 
     private var facts: [String] {

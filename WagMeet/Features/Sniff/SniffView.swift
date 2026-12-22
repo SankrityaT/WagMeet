@@ -9,110 +9,72 @@ struct SniffView: View {
     @State private var met: Met?
     @State private var trouble: String?
     @State private var canSee: Bool?
-    var openPack: () -> Void
 
-    enum Side: String, CaseIterable { case show = "Show mine", scan = "Sniff theirs" }
+    enum Side: CaseIterable { case show, scan }
     struct Met: Identifiable { let id: Friend.ID; let tag: DogTag; let isNew: Bool }
 
     var body: some View {
-        GeometryReader { geo in
-            ScrollView {
-                Group {
-                    if !model.wag.isAdult {
-                        GrownUpGate {}
-                    } else if let met {
-                        MetView(met: met, mine: model.wag.dog, openPack: openPack) { withAnimation(.snappy) { self.met = nil; side = .show } }
-                    } else {
-                        sniffing(room: geo.size)
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: geo.size.height)
-            }
-            .scrollBounceBehavior(.basedOnSize)
+        TabPage(title: "Sniff", subtitle: model.wag.isAdult ? "Swap tags with a dog you've just met" : nil) {
+            if model.wag.isAdult { sniffing } else { GrownUpGate {} }
         }
-        .background {
-            ZStack {
-                model.wag.isAdult ? Tone.ball : Tone.paper
-                if model.wag.isAdult { ScentRings() }
-            }
-            .ignoresSafeArea()
-        }
-        .animation(.spring(duration: 0.5, bounce: 0.2), value: met?.id)
+        .sheet(item: $met) { met in MetView(met: met, mine: model.wag.dog) { withAnimation(.snappy) { side = .show } } }
     }
 
-    private func sniffing(room: CGSize) -> some View {
-        VStack(spacing: 18) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(side == .show ? "Hold noses together" : "Find their tag").font(.wagTitle).minimumScaleFactor(0.6).lineLimit(2)
-                Text(side == .show ? "Let your friend scan \(model.dogName)'s tag, then scan theirs." : "Point at the square on their screen.").font(.wagStrong)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            let square = min(room.width - 48, room.height * 0.52, 420)
-            Group {
-                if side == .show { mine } else { theirs }
-            }
-            .frame(width: square, height: square)
-            .clipShape(.rect(cornerRadius: 36))
-
-            if let trouble { Text(trouble).font(.wagStrong).multilineTextAlignment(.center).transition(.opacity) }
-
-            HStack(spacing: 6) {
-                ForEach(Side.allCases, id: \.self) { option in
-                    Button {
-                        Haptics.shared.tap()
-                        withAnimation(.snappy) { side = option; trouble = nil }
-                    } label: {
-                        Text(option.rawValue).font(.wagStrong).minimumScaleFactor(0.7).lineLimit(2)
-                            .foregroundStyle(side == option ? Tone.ball : Tone.onBright)
-                            .frame(maxWidth: .infinity, minHeight: 50)
-                            .background(side == option ? Tone.onBright : .clear, in: .capsule)
-                            .contentShape(.capsule)
-                    }
-                    .buttonStyle(.press)
-                    .accessibilityAddTraits(side == option ? .isSelected : [])
-                }
-            }
-            .padding(5)
-            .background(.white.opacity(0.55), in: .capsule)
-
-            Text("This goes from screen to camera. Nothing is sent to us, and it has no names, numbers or places, only what's on \(model.dogName)'s tag.")
-                .font(.wagSmall).multilineTextAlignment(.center)
+    @ViewBuilder private var sniffing: some View {
+        Pick("Whose tag", Side.allCases, choice: $side) { $0 == .show ? "Show \(model.dogName)'s" : "Sniff theirs" }
+            .onChange(of: side) { trouble = nil }
+        Group { if side == .show { mine } else { theirs } }
+            .frame(maxWidth: 420)
+            .frame(maxWidth: .infinity)
+        if let trouble { Text(trouble).font(.wagStrong).foregroundStyle(Tone.danger).frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
+        HStack(alignment: .top, spacing: Space.m) {
+            Image(systemName: "lock.fill").font(.system(size: 16, weight: .semibold)).frame(width: 24).accessibilityHidden(true)
+            Text(side == .show ? "Straight from screen to camera. Nothing is sent anywhere, and it only holds what's on \(model.dogName)'s tag." : "Point at the square on their screen. The camera only looks for dog tags, and nothing is recorded.")
+                .font(.wagSmall)
         }
-        .foregroundStyle(Tone.onBright)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 14)
-        .readable(520)
+        .foregroundStyle(Tone.soft)
     }
 
     @ViewBuilder private var mine: some View {
-        if let sniff = model.mySniff(), let code = try? sniff.code() {
-            QRCode(text: code)
-                .padding(18)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.white)
-                .accessibilityLabel("\(model.dogName)'s tag, ready to scan")
+        if let dog = model.wag.dog, let sniff = model.mySniff(), let code = try? sniff.code() {
+            VStack(spacing: 0) {
+                DogView(dog, pose: .peeking, mood: .happy).frame(width: 128).padding(.top, 26).padding(.bottom, -44).zIndex(0)
+                QRCode(text: code)
+                    .aspectRatio(1, contentMode: .fit)
+                    .padding(Space.l)
+                    .background(.white, in: .rect(cornerRadius: Corner.small))
+                    .padding(.horizontal, 28)
+                    .padding(.bottom, 28)
+                    .zIndex(1)
+                    .accessibilityLabel("\(model.dogName)'s tag, ready to scan")
+            }
+            .frame(maxWidth: .infinity)
+            .background(Tone.sunk)
+            .clipShape(.rect(cornerRadius: Corner.large))
         }
     }
 
     private var theirs: some View {
         ZStack {
-            Tone.pine
+            Color(RGB(0x14281F))
             if canSee == true, TagCamera.isPossible {
                 TagCamera(found: found)
+                Finder().padding(44).accessibilityHidden(true)
             } else {
                 VStack(spacing: 14) {
-                    Image(systemName: "nose").font(.system(size: 44, weight: .bold))
+                    Image(systemName: "nose.fill").font(.system(size: 44, weight: .bold))
                     Text(canSee == false ? "WagMeet needs the camera to sniff. You can allow it in Settings." : TagCamera.isPossible ? "One second" : "This device can't scan tags, but it can show one.")
                         .font(.wagStrong).multilineTextAlignment(.center)
                     if canSee == false, let settings = URL(string: UIApplication.openSettingsURLString) {
-                        Link("Open Settings", destination: settings).font(.wagButton).foregroundStyle(Tone.ball)
+                        Link("Open Settings", destination: settings).buttonStyle(.pill).padding(.horizontal, Space.page)
                     }
                 }
                 .foregroundStyle(.white)
-                .padding(24)
+                .padding(Space.page)
             }
         }
+        .aspectRatio(0.92, contentMode: .fit)
+        .clipShape(.rect(cornerRadius: Corner.large))
         .task { canSee = TagCamera.isPossible ? await AVCaptureDevice.requestAccess(for: .video) : nil }
     }
 
@@ -129,7 +91,7 @@ struct SniffView: View {
             case let .again(id):
                 Haptics.shared.sniff()
                 met = Met(id: id, tag: sniff.tag, isNew: false)
-            case .blocked: say("You've blocked this dog. You can undo that in Safety.")
+            case .blocked: say("You've blocked this dog. You can undo that in Settings.")
             }
         } catch let error as Sniff.Trouble {
             switch error {
@@ -147,58 +109,72 @@ struct SniffView: View {
     }
 }
 
+/// Four corners to aim with.
+private struct Finder: View {
+    var body: some View {
+        Canvas { canvas, size in
+            let reach = min(size.width, size.height) * 0.16, r = 18.0
+            for (x, y) in [(0.0, 0.0), (1, 0), (1, 1), (0, 1)] {
+                var corner = canvas
+                corner.translateBy(x: x * size.width, y: y * size.height)
+                corner.scaleBy(x: x == 0 ? 1 : -1, y: y == 0 ? 1 : -1)
+                var path = Path()
+                path.move(to: CGPoint(x: 0, y: reach))
+                path.addLine(to: CGPoint(x: 0, y: r))
+                path.addQuadCurve(to: CGPoint(x: r, y: 0), control: .zero)
+                path.addLine(to: CGPoint(x: reach, y: 0))
+                corner.stroke(path, with: .color(Tone.ball), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+            }
+        }
+    }
+}
+
 /// Nose to nose.
 struct MetView: View {
     let met: SniffView.Met
     let mine: DogTag?
-    var openPack: () -> Void
     var showMine: () -> Void
     @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isClose = false
+    @State private var isNaming = false
 
     private var friend: Friend? { model.wag.friends.first { $0.id == met.id } }
 
     var body: some View {
-        VStack(spacing: 20) {
-            Text(met.isNew ? "\(mine?.name ?? "Your dog") met \(met.tag.name)" : "\(met.tag.name) again!")
-                .font(.wagTitle).minimumScaleFactor(0.5).lineLimit(3)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .foregroundStyle(Tone.onBright)
-
-            HStack(alignment: .bottom, spacing: -54) {
-                sniffer(mine ?? met.tag, .right, 0)
-                sniffer(met.tag, .left, 1)
-            }
-            .padding(.horizontal, -12)
-            .frame(maxWidth: 460)
-
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(met.tag.name).font(.wagHeading)
-                    Text(summary).font(.wagBody).foregroundStyle(Tone.soft)
+        Page(title: "") {
+            Picture {
+                ZStack(alignment: .bottom) {
+                    Rings(colour: Tone.ball, centre: UnitPoint(x: 0.5, y: 0.55))
+                    HStack(alignment: .bottom, spacing: -44) {
+                        sniffer(mine ?? met.tag, .right, 0)
+                        sniffer(met.tag, .left, 1)
+                    }
+                    .frame(maxWidth: 420)
+                    .padding(.horizontal, Space.s)
+                    .padding(.bottom, Space.page)
                 }
+            }
+            Headline(title: met.isNew ? "\(mine?.name ?? "Your dog") met \(met.tag.name)" : "\(met.tag.name) again!", words: summary)
+            Rows {
                 Toggle(isOn: Binding(get: { friend?.isWalkBuddy ?? false }, set: { on in
                     on ? Haptics.shared.jingle() : Haptics.shared.off()
                     model.change { $0.setWalkBuddy(met.id, on) }
-                })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Walk buddies").font(.wagName)
-                        Text("See each other's walks. Off until you both choose it.").font(.wagSmall).foregroundStyle(Tone.soft)
-                    }
-                }
-                .tint(Tone.meadow)
-                VStack(spacing: 8) {
-                    Button("Now show them \(mine?.name ?? "yours")", action: showMine).buttonStyle(.pill(.ink))
-                    Button("See the pack", action: openPack).buttonStyle(.pill(.quiet))
-                }
+                })) { RowWords(icon: "eye", title: "Walk buddies", detail: "See each other's walks. Off until you both choose it.") }
+                    .tint(Tone.leaf)
+                    .rowRoom()
+                Button { isNaming = true } label: { LinkRow(icon: "person.fill", title: "\(met.tag.name)'s human", value: friend?.human ?? "Add a name") }.buttonStyle(.row)
             }
-            .foregroundStyle(Tone.ink)
-            .padding(20)
-            .background(Tone.paper, in: .rect(cornerRadius: 32))
+        } footer: {
+            if met.isNew {
+                Button("Now show them \(mine?.name ?? "yours")") { showMine(); dismiss() }.buttonStyle(.pill)
+            } else {
+                Button("Done") { dismiss() }.buttonStyle(.pill)
+            }
         }
-        .padding(18)
-        .readable(520)
+        .closable { dismiss() }
+        .sheet(isPresented: $isNaming) { if let friend { HumanSheet(friend: friend) } }
         .onAppear { withAnimation(reduceMotion ? nil : .spring(duration: 0.9, bounce: 0.35)) { isClose = true } }
     }
 
@@ -208,7 +184,7 @@ struct MetView: View {
     }
 
     private func sniffer(_ tag: DogTag, _ facing: DogView.Facing, _ seed: Int) -> some View {
-        DogView(tag.look, mood: .happy, facing: facing, gaze: CGPoint(x: 12, y: 2), ribbon: tag.space == .needsSpace, seed: seed)
+        DogView(tag, mood: .happy, facing: facing, gaze: CGPoint(x: 12, y: 2), seed: seed)
             .modifier(Nuzzle(direction: facing == .right ? 1 : -1, delay: seed == 0 ? 0 : 0.7, isOn: !reduceMotion))
             .offset(x: isClose ? 0 : facing == .right ? -260 : 260)
     }
@@ -230,27 +206,5 @@ private struct Nuzzle: ViewModifier {
                 LinearKeyframe(0, duration: 1.5 - delay)
             }
         }
-    }
-}
-
-/// Scent, spreading.
-struct ScentRings: View {
-    @Environment(\.accessibilityReduceMotion) private var lessMotion
-    @Environment(\.dogsHoldStill) private var holdStill
-    private var reduceMotion: Bool { lessMotion || holdStill }
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in
-            Canvas { canvas, size in
-                let t = reduceMotion ? 0.4 : context.date.timeIntervalSinceReferenceDate / 5
-                let reach = max(size.width, size.height) * 0.62
-                for i in 0..<4 {
-                    let p = (t + Double(i) / 4).truncatingRemainder(dividingBy: 1), r = 30 + reach * p
-                    canvas.stroke(Path(ellipseIn: CGRect(x: size.width / 2 - r, y: size.height * 0.42 - r, width: r * 2, height: r * 2)),
-                                  with: .color(Color(RGB(0xC3D92B)).opacity(min(p * 5, 1) * (1 - p))), lineWidth: 26)
-                }
-            }
-        }
-        .accessibilityHidden(true)
     }
 }

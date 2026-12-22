@@ -15,12 +15,22 @@ final class WagMeetUITests: XCTestCase {
         element.tap()
     }
 
+    @MainActor private func tab(_ name: String, in app: XCUIApplication) {
+        tap(app.tabBars.buttons[name].exists ? app.tabBars.buttons[name] : app.buttons[name].firstMatch, name)
+    }
+
+    @MainActor private func starting(_ words: String, in query: XCUIElementQuery) -> XCUIElement {
+        query.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
+    }
+
     // MARK: Journeys, on real storage
 
     @MainActor func testFirstRunThenAWalkThenComingBack() {
         var app = open(["WAG_RESET": "1"])
         tap(app.buttons["Start with yours"], "Start")
         tap(app.buttons["Husky"], "Husky")
+        tap(app.buttons["Coat"], "Coat")
+        tap(app.buttons["Ginger"], "Ginger")
         tap(app.buttons["That's my dog"], "That's my dog")
         let name = app.textFields.firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 5))
@@ -45,17 +55,38 @@ final class WagMeetUITests: XCTestCase {
         tap(app.buttons["We're home"], "We're home")
         XCTAssertTrue(app.buttons["We're going"].waitForExistence(timeout: 5))
 
+        // It's in the diary, and the first walk earned something.
+        tab("Nova", in: app)
+        tap(app.buttons["Dress up"].exists ? app.buttons["Dress up"] : starting("Dress up", in: app.buttons), "Dress up")
+        tap(app.buttons["Neck"], "Neck")
+        tap(app.buttons["Bow tie"], "Bow tie")
+        tap(app.buttons["Wear it"], "Wear it")
+        tap(starting("Walks", in: app.buttons), "Walks")
+        XCTAssertTrue(starting("today, Willow Park", in: app.buttons).waitForExistence(timeout: 5))
+        tap(app.navigationBars.buttons.firstMatch, "Back")
+
         // And a dog from memory.
-        tap(app.tabBars.buttons["Pack"].exists ? app.tabBars.buttons["Pack"] : app.buttons["Pack"].firstMatch, "Pack")
+        tab("Pack", in: app)
         tap(app.buttons["Add one from memory"], "Add one from memory")
         tap(app.buttons["Dalmatian"], "Dalmatian")
         tap(app.buttons["Next"], "Next")
         let friend = app.textFields.firstMatch
         XCTAssertTrue(friend.waitForExistence(timeout: 5))
         friend.tap(); friend.typeText("Ziggy\n")
-        app.swipeUp(); app.swipeUp()
         tap(app.buttons["Add to the pack"], "Add to the pack")
         XCTAssertTrue(app.buttons["Ziggy, from memory"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor func testAGoodWalkBringsSomethingHome() {
+        let app = open(["WAG_DEMO": "pack", "WAG_TAB": "park", "WAG_WALK": "long"])
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'has something'")).firstMatch.waitForExistence(timeout: 8))
+        tap(app.buttons["We're home"], "We're home")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Luna brought you something'")).firstMatch.waitForExistence(timeout: 8))
+        tap(app.buttons["Biscuit"], "Who came along")
+        XCTAssertTrue(app.buttons["Biscuit"].isSelected)
+        tap(app.buttons["Put it with the others"], "Put it with the others")
+        XCTAssertTrue(app.buttons["We're going"].waitForExistence(timeout: 5))
+        XCTAssertFalse(starting("Luna brought you something", in: app.buttons).exists, "Already looked at")
     }
 
     @MainActor func testBlockingRemovesADog() {
@@ -63,22 +94,31 @@ final class WagMeetUITests: XCTestCase {
         tap(app.buttons["Bean, walk buddy"], "Bean")
         tap(app.buttons["More"], "More")
         tap(app.buttons["Block"], "Block")
-        let confirm = app.buttons.matching(identifier: "Block").allElementsBoundByIndex.last ?? app.buttons["Block"]
-        tap(confirm, "Block, for sure")
+        tap(app.buttons["Block Bean"], "Block, for sure")
         XCTAssertTrue(app.buttons["Biscuit, at the park"].waitForExistence(timeout: 6))
         XCTAssertFalse(app.buttons["Bean, walk buddy"].exists)
+        XCTAssertFalse(app.buttons["Undo"].exists, "Blocking is not a slip")
+    }
+
+    @MainActor func testForgettingCanBeUndone() {
+        let app = open(["WAG_DEMO": "pack", "WAG_TAB": "pack"])
+        tap(app.buttons["Bean, walk buddy"], "Bean")
+        tap(app.buttons["More"], "More")
+        tap(app.buttons["Forget"], "Forget")
+        tap(app.buttons["Undo"], "Undo")
+        XCTAssertTrue(app.buttons["Bean, walk buddy"].waitForExistence(timeout: 6))
     }
 
     @MainActor func testGoingQuietHidesEveryone() {
         let app = open(["WAG_DEMO": "pack", "WAG_TAB": "park"])
         XCTAssertTrue(app.buttons["Mochi is here"].waitForExistence(timeout: 8))
-        let who = app.buttons.matching(NSPredicate(format: "label CONTAINS 'can see'")).firstMatch
+        let who = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Seen by'")).firstMatch
         XCTAssertTrue(who.label.contains("Biscuit"), who.label)
         tap(who, "Who can see")
-        let quiet = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Go quiet'")).firstMatch
+        let quiet = starting("Go quiet", in: app.switches)
         XCTAssertTrue(quiet.waitForExistence(timeout: 5), "Go quiet")
-        quiet.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-        tap(app.buttons["Done"], "Done")
+        quiet.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        tap(app.buttons["Close"], "Close")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Nobody sees'")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Mochi is here"].exists)
     }
@@ -89,14 +129,68 @@ final class WagMeetUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Sniff theirs"].exists)
     }
 
+    @MainActor func testSettingsOpenFromTheDogsPage() {
+        let app = open(["WAG_DEMO": "pack", "WAG_TAB": "me"])
+        tap(app.buttons["Settings"], "Settings")
+        XCTAssertTrue(starting("Your park", in: app.buttons).waitForExistence(timeout: 5))
+        XCTAssertTrue(starting("Who sees walks", in: app.buttons).exists)
+        app.swipeUp()
+        tap(app.buttons["Delete everything"], "Delete everything")
+        XCTAssertTrue(app.buttons["Keep it all"].waitForExistence(timeout: 5), "Asks first")
+    }
+
+    /// With no server there is nobody to say hello to, and the app has to say so.
+    @MainActor func testNothingClaimsToBeSentWithoutAServer() {
+        let app = open(["WAG_DEMO": "pack", "WAG_SCREEN": "tag", "WAG_SHARING": "off"])
+        XCTAssertTrue(app.switches.matching(NSPredicate(format: "label CONTAINS 'Nothing is sent yet'")).firstMatch.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["Hi there!"].exists)
+    }
+
+    // MARK: One system
+
+    /// The thing that went wrong before: every screen with its own margins. Titles, ways out and
+    /// big buttons have to be in the same place on all of them.
+    @MainActor func testEveryScreenLinesUp() {
+        var wrong: [String] = []
+        func check(_ what: String, _ got: CGFloat, _ want: CGFloat) { if abs(got - want) > 1 { wrong.append("\(what): \(got), should be \(want)") } }
+
+        var top: CGFloat?
+        for (name, title) in [("park", "Luna wants out"), ("pack", "The pack"), ("finds", "Finds"), ("me", "Luna"), ("sniff", "Sniff")] {
+            let app = open(["WAG_DEMO": "pack", "WAG_TAB": name, "WAG_STILL": "1"])
+            let heading = app.staticTexts.matching(NSPredicate(format: "label == %@", title)).allElementsBoundByIndex.first { $0.frame.height > 30 } ?? app.staticTexts[title]
+            guard heading.waitForExistence(timeout: 8) else { wrong.append("\(name) has no title"); continue }
+            check("\(name) title left", heading.frame.minX, 24)
+            check("\(name) title top", heading.frame.minY, top ?? heading.frame.minY)
+            top = top ?? heading.frame.minY
+        }
+
+        var out: CGRect?
+        for name in ["tag", "met", "brought", "find", "dressup", "share", "maker", "safety", "settings", "reminders", "audience", "parkname", "walks", "paw", "guide", "remember", "facts", "promise", "draw"] {
+            let app = open(["WAG_DEMO": "pack", "WAG_SCREEN": name, "WAG_STILL": "1"])
+            let width = app.windows.firstMatch.frame.width
+            let way = app.navigationBars.buttons.firstMatch
+            guard way.waitForExistence(timeout: 8) else { wrong.append("\(name) has no way out"); continue }
+            let frame = way.frame
+            check("\(name) way out left", frame.midX, (out ?? frame).midX)
+            check("\(name) way out top", frame.midY, (out ?? frame).midY)
+            out = out ?? frame
+            for button in app.buttons.allElementsBoundByIndex where button.exists && button.isHittable && button.frame.height >= 54 && button.frame.width > width * 0.7 {
+                check("\(name) \(button.label.prefix(24)) left", button.frame.minX, 24)
+                check("\(name) \(button.label.prefix(24)) right", button.frame.maxX, width - 24)
+            }
+        }
+        print("LINES \(wrong.count)")
+        for line in wrong { print("LINES - \(line)") }
+        XCTAssertTrue(wrong.isEmpty, wrong.joined(separator: "\n"))
+    }
+
     // MARK: Every screen, checked by Apple's own audit and for anything off the edge
 
     private static let screens: [(String, [String: String])] = [
         ("hello", ["WAG_DEMO": "new"]), ("park", ["WAG_TAB": "park"]), ("walking", ["WAG_TAB": "park", "WAG_WALK": "1", "WAG_HOUR": "18"]),
-        ("night", ["WAG_TAB": "park", "WAG_HOUR": "22"]), ("pack", ["WAG_TAB": "pack"]), ("me", ["WAG_TAB": "me"]), ("sniff", ["WAG_TAB": "sniff"]),
-    ] + ["tag", "met", "maker", "facts", "promise", "safety", "audience", "diary", "paw", "hello", "grownup", "emptypark", "emptypack"].map { ($0 == "hello" ? "guide" : $0, ["WAG_SCREEN": $0]) }
-
-    private static let scrolling: Set = ["One of a kind", "Beagle", "Corgi", "Dachshund", "Dalmatian", "Golden retriever", "Husky", "Labrador", "Poodle", "Pug", "Samoyed", "Shiba inu"]
+        ("night", ["WAG_TAB": "park", "WAG_HOUR": "22"]), ("pack", ["WAG_TAB": "pack"]), ("finds", ["WAG_TAB": "finds"]), ("me", ["WAG_TAB": "me"]), ("sniff", ["WAG_TAB": "sniff"]),
+    ] + ["tag", "met", "brought", "find", "missing", "dressup", "share", "maker", "draw", "facts", "promise", "safety", "settings", "reminders", "audience", "parkname", "human", "walks", "paw", "guide",
+         "grownup", "emptypark", "emptypack", "emptyfinds", "emptywalks"].map { ($0, ["WAG_SCREEN": $0]) }
 
     @MainActor func testScreens() throws { try audit("normal", []) }
 
@@ -123,8 +217,7 @@ final class WagMeetUITests: XCTestCase {
             for element in app.buttons.allElementsBoundByIndex + app.staticTexts.allElementsBoundByIndex {
                 guard element.exists, element.isHittable, element.label != "Sheet Grabber" else { continue }
                 let frame = element.frame
-                // The breeds scroll sideways, so the last one is meant to run off.
-                if element.label.isEmpty || Self.scrolling.contains(element.label) { continue }
+                if element.label.isEmpty { continue }
                 if frame.minX < -1 || frame.maxX > window.maxX + 1 { problems.append("\(name) | off the edge | \(element.label.prefix(40)) | \(frame)") }
                 if element.elementType == .button, frame.height < 30 || frame.width < 30 { problems.append("\(name) | tiny button | \(element.label.prefix(40)) | \(frame)") }
             }
