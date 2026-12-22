@@ -13,11 +13,12 @@ struct GrownUpGate: View {
     private enum Step { case ask, asking, cannotTell, notYet }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.l) {
+        Columns {
             Picture(colour: Tone.sky) {
                 DogView(model.wag.dog ?? DogTag(name: "Luna", look: Breed.named("beagle").look), mood: state == .notYet ? .open : .happy)
                     .padding(.horizontal, Space.xl).padding(.vertical, Space.page)
             }
+        } second: {
             Headline(title: state == .notYet ? "Not just yet" : "Sniffing is for grown-ups", words: words)
             switch state {
             case .ask, .asking:

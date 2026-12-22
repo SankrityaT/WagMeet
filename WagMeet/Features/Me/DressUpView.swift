@@ -25,8 +25,9 @@ struct DressUpView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: Space.s, alignment: .top)], spacing: Space.m) {
                 ForEach(Wear.allCases.filter { $0.slot == slot }) { wear in tile(wear) }
             }
-            Text(terms).font(.wagSmall).foregroundStyle(Tone.soft).frame(maxWidth: .infinity).multilineTextAlignment(.center)
         } footer: {
+            // Down here so it can always be read, whichever hat you just tapped.
+            Text(terms).font(.wagSmall).foregroundStyle(Tone.soft).frame(maxWidth: .infinity).multilineTextAlignment(.center)
             Button("Wear it") {
                 Haptics.shared.jingle()
                 model.change { $0.wear(wearing) }

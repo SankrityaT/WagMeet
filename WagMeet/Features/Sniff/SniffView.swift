@@ -14,25 +14,33 @@ struct SniffView: View {
     struct Met: Identifiable { let id: Friend.ID; let tag: DogTag; let isNew: Bool }
 
     var body: some View {
-        TabPage(title: "Sniff", subtitle: model.wag.isAdult ? "Swap tags with a dog you've just met" : nil) {
-            if model.wag.isAdult { sniffing } else { GrownUpGate {} }
+        NavigationStack {
+            TabPage(title: "Sniff", subtitle: model.wag.isAdult ? "Swap tags with a dog you've just met" : nil, width: 980) {
+                if model.wag.isAdult { sniffing } else { GrownUpGate {} }
+            }
         }
         .sheet(item: $met) { met in MetView(met: met, mine: model.wag.dog) { withAnimation(.snappy) { side = .show } } }
     }
 
-    @ViewBuilder private var sniffing: some View {
-        Pick("Whose tag", Side.allCases, choice: $side) { $0 == .show ? "Show \(model.dogName)'s" : "Sniff theirs" }
-            .onChange(of: side) { trouble = nil }
-        Group { if side == .show { mine } else { theirs } }
-            .frame(maxWidth: 420)
-            .frame(maxWidth: .infinity)
-        if let trouble { Text(trouble).font(.wagStrong).foregroundStyle(Tone.danger).frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
-        HStack(alignment: .top, spacing: Space.m) {
-            Image(systemName: "lock.fill").font(.system(size: 16, weight: .semibold)).frame(width: 24).accessibilityHidden(true)
-            Text(side == .show ? "Straight from screen to camera. Nothing is sent anywhere, and it only holds what's on \(model.dogName)'s tag." : "Point at the square on their screen. The camera only looks for dog tags, and nothing is recorded.")
-                .font(.wagSmall)
+    private var sniffing: some View {
+        Columns {
+            Pick("Whose tag", Side.allCases, choice: $side) { $0 == .show ? "Show \(model.dogName)'s" : "Sniff theirs" }
+                .onChange(of: side) { trouble = nil }
+            Group { if side == .show { mine } else { theirs } }
+                .frame(maxWidth: 420)
+                .frame(maxWidth: .infinity)
+            if let trouble { Text(trouble).font(.wagStrong).foregroundStyle(Tone.danger).frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
+        } second: {
+            HStack(alignment: .top, spacing: Space.m) {
+                Image(systemName: "lock.fill").font(.system(size: 16, weight: .semibold)).frame(width: 24).accessibilityHidden(true)
+                Text(side == .show ? "Straight from screen to camera. Nothing is sent anywhere, and it only holds what's on \(model.dogName)'s tag." : "Point at the square on their screen. The camera only looks for dog tags, and nothing is recorded.")
+                    .font(.wagSmall)
+            }
+            .foregroundStyle(Tone.soft)
+            Rows {
+                NavigationLink { FirstHelloView() } label: { LinkRow(icon: "hands.clap.fill", title: "First hellos", detail: "How to introduce two dogs") }.buttonStyle(.row)
+            }
         }
-        .foregroundStyle(Tone.soft)
     }
 
     @ViewBuilder private var mine: some View {

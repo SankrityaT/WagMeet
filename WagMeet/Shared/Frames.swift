@@ -158,7 +158,7 @@ struct Picture<Content: View>: View {
     private func height(_ room: CGFloat) -> CGFloat {
         switch size {
         case .short: min(max(room * 0.24, 150), 220)
-        case .medium: min(max(room * 0.4, 230), 420)
+        case .medium: min(max(room * 0.35, 220), 420)
         case .tall: min(max(room * 0.48, 260), 480)
         case .fill: room
         }

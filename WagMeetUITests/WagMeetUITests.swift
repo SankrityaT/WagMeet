@@ -173,18 +173,23 @@ final class WagMeetUITests: XCTestCase {
     @MainActor func testEveryScreenLinesUp() {
         var wrong: [String] = []
         func check(_ what: String, _ got: CGFloat, _ want: CGFloat) { if abs(got - want) > 1 { wrong.append("\(what): \(got), should be \(want)") } }
+        // A phone's margin is 24. A page on an iPad sits in the middle, so there the first one sets the rule.
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        if isPad { XCUIDevice.shared.orientation = .landscapeLeft }
+        defer { XCUIDevice.shared.orientation = .portrait }
 
-        var top: CGFloat?
+        var left: CGFloat? = isPad ? nil : 24, top: CGFloat?
         for (name, title) in [("park", "Luna wants out"), ("pack", "The pack"), ("finds", "Finds"), ("me", "Luna"), ("sniff", "Sniff")] {
             let app = open(["WAG_DEMO": "pack", "WAG_TAB": name, "WAG_STILL": "1"])
             let heading = app.staticTexts.matching(NSPredicate(format: "label == %@", title)).allElementsBoundByIndex.first { $0.frame.height > 30 } ?? app.staticTexts[title]
             guard heading.waitForExistence(timeout: 8) else { wrong.append("\(name) has no title"); continue }
-            check("\(name) title left", heading.frame.minX, 24)
+            check("\(name) title left", heading.frame.minX, left ?? heading.frame.minX)
+            left = left ?? heading.frame.minX
             check("\(name) title top", heading.frame.minY, top ?? heading.frame.minY)
             top = top ?? heading.frame.minY
         }
 
-        var out: CGRect?
+        var out: CGRect?, edges: (left: CGFloat, right: CGFloat)?
         for name in ["tag", "met", "brought", "find", "dressup", "share", "maker", "safety", "settings", "reminders", "audience", "parkname", "walks", "paw", "guide", "remember", "facts", "promise", "draw"] {
             let app = open(["WAG_DEMO": "pack", "WAG_SCREEN": name, "WAG_STILL": "1"])
             let width = app.windows.firstMatch.frame.width
@@ -194,9 +199,11 @@ final class WagMeetUITests: XCTestCase {
             check("\(name) way out left", frame.midX, (out ?? frame).midX)
             check("\(name) way out top", frame.midY, (out ?? frame).midY)
             out = out ?? frame
-            for button in pieces(app) where button.type == .button && button.frame.height >= 54 && button.frame.width > width * 0.7 {
-                check("\(name) \(button.label.prefix(24)) left", button.frame.minX, 24)
-                check("\(name) \(button.label.prefix(24)) right", button.frame.maxX, width - 24)
+            if !isPad { edges = (24, width - 24) }
+            for button in pieces(app) where button.type == .button && button.frame.height >= 54 && button.frame.width > (isPad ? 480 : width * 0.7) {
+                check("\(name) \(button.label.prefix(24)) left", button.frame.minX, edges?.left ?? button.frame.minX)
+                check("\(name) \(button.label.prefix(24)) right", button.frame.maxX, edges?.right ?? button.frame.maxX)
+                edges = edges ?? (button.frame.minX, button.frame.maxX)
             }
         }
         print("LINES \(wrong.count)")

@@ -7,7 +7,8 @@ import SwiftUI
 // never behind the whole screen. There are two corner sizes, one bright colour, and it only ever
 // means "this is what to do next".
 
-enum Tone {
+/// Free of the main thread, because iOS works out light or dark wherever it happens to be drawing.
+nonisolated enum Tone {
     static let paper = adaptive(0xF6F7F0, 0x101A15)
     static let card = adaptive(0xFFFFFF, 0x1A2720)
     static let sunk = adaptive(0xECEFE3, 0x25342B)
@@ -33,7 +34,7 @@ enum Tone {
             return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
         }
         let day = colour(light), night = colour(dark)
-        return Color(UIColor { $0.userInterfaceStyle == .dark ? night : day })
+        return Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? night : day })
     }
 }
 
