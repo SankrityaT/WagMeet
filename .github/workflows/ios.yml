@@ -8,13 +8,14 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # Rules and drawings, then a photo of every screen. "[quick]" in a commit message stops after the build.
   app:
-    name: App and privacy core
+    name: Core and photos
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Test the privacy core
+      - name: Test the core
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           set -o pipefail
@@ -22,34 +23,11 @@ jobs:
       - name: Build
         id: build
         if: always()
-        run: |
-          set -o pipefail
-          xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGN_IDENTITY=- build-for-testing 2>&1 | grep -E 'error:|warning:|BUILD|note: ' | sort -u | head -150
-      - name: Use it on iPhone, small iPhone and iPad
-        if: always() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[quick]')
-        run: |
-          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;print([r for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1]['identifier'])")
-          failed=0
-          # Each device checks what matters most on it.
-          while IFS='|' read -r type tests; do
-            D=$(xcrun simctl create "$type" "$type" "$RUNTIME") || continue
-            echo "=== $type $(date +%T)"; xcrun simctl bootstatus "$D" -b >/dev/null </dev/null; echo "booted $(date +%T)"
-            only=(); for t in $tests; do only+=("-only-testing:WagMeetUITests/WagMeetUITests/$t"); done
-            xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination "id=$D" -derivedDataPath build -parallel-testing-enabled NO \
-              CODE_SIGN_IDENTITY=- "${only[@]}" test-without-building </dev/null > "log.txt" 2>&1 || failed=1
-            grep -E 'AUDIT|LINES|error:|Test Case.*(passed|failed)|\*\* TEST' log.txt | cut -c1-600 || tail -40 log.txt
-            xcrun simctl shutdown "$D"
-          done <<'PLAN'
-          iPhone 17 Pro|testFirstRunThenAWalkThenComingBack testAGoodWalkBringsSomethingHome testBlockingRemovesADog testForgettingCanBeUndone testGoingQuietHidesEveryone testUnderAgeCannotSniff testSettingsOpenFromTheDogsPage testNothingClaimsToBeSentWithoutAServer testEveryScreenLinesUp testScreens
-          iPhone SE (3rd generation)|testScreensWithLargeText
-          iPad Pro 13-inch (M5)|testScreensSideways
-          PLAN
-          exit $failed
+        run: tools/build.sh
       - name: Photograph every screen
         if: always() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[quick]')
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: ONLY=0 tools/screens.sh build/Build/Products/Debug-iphonesimulator/WagMeet.app shots
       - uses: actions/upload-artifact@v4
         if: always()
@@ -58,6 +36,48 @@ jobs:
           path: shots
           if-no-files-found: ignore
           retention-days: 7
+
+  # Used like a person would, on each kind of device, side by side.
+  device:
+    name: ${{ matrix.name }}
+    if: "!contains(github.event.head_commit.message, '[quick]')"
+    runs-on: macos-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Journeys
+            device: iPhone 17 Pro
+            tests: testFirstRunThenAWalkThenComingBack testAGoodWalkBringsSomethingHome testBlockingRemovesADog testForgettingCanBeUndone testGoingQuietHidesEveryone testUnderAgeCannotSniff testSettingsOpenFromTheDogsPage testNothingClaimsToBeSentWithoutAServer
+          - name: One system
+            device: iPhone 17 Pro
+            tests: testEveryScreenLinesUp testScreens
+          - name: Small phone, large text
+            device: iPhone SE (3rd generation)
+            tests: testScreensWithLargeText
+          - name: iPad on its side
+            device: iPad Pro 13-inch (M5)
+            tests: testScreensSideways
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - name: Build
+        run: tools/build.sh
+      - name: Use it on ${{ matrix.device }}
+        env:
+          DEVICE: ${{ matrix.device }}
+          TESTS: ${{ matrix.tests }}
+        run: |
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;print([r for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1]['identifier'])")
+          D=$(xcrun simctl create test "$DEVICE" "$RUNTIME")
+          xcrun simctl bootstatus "$D" -b >/dev/null; echo "booted $(date +%T)"
+          only=(); for t in $TESTS; do only+=("-only-testing:WagMeetUITests/WagMeetUITests/$t"); done
+          failed=0
+          xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination "id=$D" -derivedDataPath build -parallel-testing-enabled NO \
+            CODE_SIGN_IDENTITY=- "${only[@]}" test-without-building > log.txt 2>&1 || failed=1
+          grep -E 'FRAME|AUDIT|LINES|error:|Test Case.*(passed|failed)|\*\* TEST' log.txt | cut -c1-600 || tail -40 log.txt
+          exit $failed
 
   post-room:
     name: Post room

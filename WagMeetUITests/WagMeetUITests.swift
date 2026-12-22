@@ -23,6 +23,25 @@ final class WagMeetUITests: XCTestCase {
         query.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
     }
 
+    private struct Piece { let type: XCUIElement.ElementType, label: String, frame: CGRect, isInStrip: Bool }
+
+    /// Everything on screen, asked for once. `isInStrip` is anything in a row that scrolls sideways,
+    /// which is allowed to run off the edge.
+    @MainActor private func pieces(_ app: XCUIApplication) -> [Piece] {
+        guard let root = try? app.snapshot(), let window = root.children.first(where: { $0.elementType == .window }) else { return [] }
+        var found: [Piece] = []
+        func walk(_ node: any XCUIElementSnapshot, _ strip: Bool) {
+            if node.elementType == .keyboard { return }
+            let strip = strip || (node.elementType == .scrollView && node.frame.height < 300)
+            let kinds: [XCUIElement.ElementType] = [.staticText, .button, .switch, .image, .textField, .link, .datePicker, .navigationBar, .tabBar]
+            let box = node.frame
+            if kinds.contains(node.elementType), box.width > 0, box.minX.isFinite, box.minY.isFinite, box.maxX.isFinite, box.maxY.isFinite { found.append(Piece(type: node.elementType, label: node.label, frame: box, isInStrip: strip)) }
+            for child in node.children { walk(child, strip) }
+        }
+        walk(window, false)
+        return found
+    }
+
     // MARK: Journeys, on real storage
 
     @MainActor func testFirstRunThenAWalkThenComingBack() {
@@ -174,7 +193,7 @@ final class WagMeetUITests: XCTestCase {
             check("\(name) way out left", frame.midX, (out ?? frame).midX)
             check("\(name) way out top", frame.midY, (out ?? frame).midY)
             out = out ?? frame
-            for button in app.buttons.allElementsBoundByIndex where button.exists && button.isHittable && button.frame.height >= 54 && button.frame.width > width * 0.7 {
+            for button in pieces(app) where button.type == .button && button.frame.height >= 54 && button.frame.width > width * 0.7 {
                 check("\(name) \(button.label.prefix(24)) left", button.frame.minX, 24)
                 check("\(name) \(button.label.prefix(24)) right", button.frame.maxX, width - 24)
             }
@@ -214,12 +233,13 @@ final class WagMeetUITests: XCTestCase {
             _ = app.wait(for: .runningForeground, timeout: 10)
             let window = app.windows.firstMatch.frame
 
-            for element in app.buttons.allElementsBoundByIndex + app.staticTexts.allElementsBoundByIndex {
-                guard element.exists, element.isHittable, element.label != "Sheet Grabber" else { continue }
-                let frame = element.frame
-                if element.label.isEmpty { continue }
-                if frame.minX < -1 || frame.maxX > window.maxX + 1 { problems.append("\(name) | off the edge | \(element.label.prefix(40)) | \(frame)") }
-                if element.elementType == .button, frame.height < 30 || frame.width < 30 { problems.append("\(name) | tiny button | \(element.label.prefix(40)) | \(frame)") }
+            for piece in pieces(app) {
+                let frame = piece.frame, name40 = piece.label.prefix(40)
+                // Where everything landed, so a layout can be checked from the log.
+                print("FRAME \(mode)|\(name)|\(piece.type.rawValue)|\(Int(frame.minX)),\(Int(frame.minY)),\(Int(frame.width)),\(Int(frame.height))|\(piece.label.prefix(90).replacingOccurrences(of: "\n", with: " "))")
+                guard piece.type == .button || piece.type == .staticText, !piece.label.isEmpty, piece.label != "Sheet Grabber", !piece.isInStrip else { continue }
+                if frame.minX < -1 || frame.maxX > window.maxX + 1 { problems.append("\(name) | off the edge | \(name40) | \(frame)") }
+                if piece.type == .button, frame.height < 30 || frame.width < 30 { problems.append("\(name) | tiny button | \(name40) | \(frame)") }
             }
             do {
                 try app.performAccessibilityAudit(for: [.textClipped, .hitRegion, .contrast, .sufficientElementDescription]) { issue in
