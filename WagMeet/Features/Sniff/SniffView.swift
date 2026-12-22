@@ -30,8 +30,13 @@ struct SniffView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .background { (model.wag.isAdult ? Tone.ball : Tone.paper).ignoresSafeArea() }
-        .overlay { if model.wag.isAdult { ScentRings().ignoresSafeArea().allowsHitTesting(false).blendMode(.multiply).opacity(met == nil ? 0.5 : 1).zIndex(-1) } }
+        .background {
+            ZStack {
+                model.wag.isAdult ? Tone.ball : Tone.paper
+                if model.wag.isAdult { ScentRings() }
+            }
+            .ignoresSafeArea()
+        }
         .animation(.spring(duration: 0.5, bounce: 0.2), value: met?.id)
     }
 

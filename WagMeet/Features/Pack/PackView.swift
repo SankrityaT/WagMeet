@@ -118,7 +118,8 @@ private struct FenceRow: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 0) {
             ForEach(0..<columns, id: \.self) { i in
-                if i < friends.count { cell(friends[i], i) } else { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+                // The fence carries on past the last dog.
+                if i < friends.count { cell(friends[i], i) } else { label(friends[0]).hidden().background { Planks(colour: fence) } }
             }
         }
         .padding(.horizontal, 10)
@@ -138,15 +139,7 @@ private struct FenceRow: View {
                     .frame(maxWidth: 150)
                     .padding(.top, 14 + CGFloat((offset + i) % 3) * 6)
                     .padding(.bottom, -34)
-                VStack(spacing: 3) {
-                    Text(friend.tag.name).font(.wagName).lineLimit(1).minimumScaleFactor(0.6)
-                    status(friend)
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 9)
-                .frame(maxWidth: .infinity)
-                .background { Planks(colour: fence) }
+                label(friend).background { Planks(colour: fence) }
             }
             .contentShape(.rect)
         }
@@ -155,6 +148,17 @@ private struct FenceRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(friend.tag.name), \(words(friend))")
         .accessibilityAddTraits(.isButton)
+    }
+
+    private func label(_ friend: Friend) -> some View {
+        VStack(spacing: 3) {
+            Text(friend.tag.name).font(.wagName).lineLimit(1).minimumScaleFactor(0.6)
+            status(friend)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity)
     }
 
     private func status(_ friend: Friend) -> some View {
