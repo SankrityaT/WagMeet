@@ -66,6 +66,11 @@ final class WagMeetUITests: XCTestCase {
         tap(app.buttons["Let's go"], "Let's go")
         XCTAssertTrue(app.staticTexts["Nova wants out"].waitForExistence(timeout: 5))
 
+        // There is something waiting before the first walk.
+        tap(starting("Nova brought you something", in: app.buttons), "What's by the door")
+        XCTAssertTrue(app.staticTexts["A good stick"].waitForExistence(timeout: 8))
+        tap(app.buttons["Put it with the others"], "Put it with the others")
+
         tap(app.buttons["We're going"], "We're going")
         let park = app.textFields.firstMatch
         XCTAssertTrue(park.waitForExistence(timeout: 5), "Asks for the park's name first")

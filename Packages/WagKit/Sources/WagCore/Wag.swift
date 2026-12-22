@@ -304,6 +304,13 @@ public struct Wag: Codable, Hashable, Sendable {
         return find
     }
 
+    /// The first one is on the house, so nobody has to walk before they know what walks are for.
+    public mutating func welcome(on date: Date) {
+        guard found.isEmpty, walks.isEmpty, let stick = Finds.named("stick") else { return }
+        found[stick.id] = Found(count: 1, firstOn: Self.dayOnly(date), firstAt: "home")
+        atTheDoor.append(stick.id)
+    }
+
     /// How close your dog is to finding something, 0 to 1. Nil when there is nothing to wait for.
     public func scent(_ now: Date) -> Double? {
         guard let since = outSince, myWalk != nil else { return nil }

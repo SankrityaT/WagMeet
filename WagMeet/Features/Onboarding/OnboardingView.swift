@@ -87,7 +87,12 @@ struct OnboardingView: View {
                 guard var clean = tag.cleaned() else { return go(.facts) }
                 clean.wearing = [.bandana]
                 Haptics.shared.jingle()
-                withAnimation(.snappy) { model.change { $0.dog = clean } }
+                withAnimation(.snappy) {
+                    model.change {
+                        $0.dog = clean
+                        $0.welcome(on: model.now)
+                    }
+                }
             }
             .buttonStyle(.pill)
         }

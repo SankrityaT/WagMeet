@@ -327,6 +327,16 @@ private extension Wag {
 
 @Suite("What a dog brings home")
 struct Finding {
+    @Test func theFirstOneIsOnTheHouse() throws {
+        var wag = Wag(), dice = LoadedDice(state: 9)
+        wag.welcome(on: date("2026-07-01 10:07"))
+        wag.welcome(on: date("2026-07-01 10:08"))
+        #expect(wag.atTheDoor == ["stick"] && wag.found["stick"]?.count == 1 && wag.found["stick"]?.firstAt == "home")
+        #expect(wag.walks.isEmpty && wag.walkTotal == 0 && wag.closet == [.bandana], "It isn't a walk, and it earns nothing")
+        // It doesn't use up one of the day's three either.
+        for _ in 0..<3 { let find = wag.goOut(date("2026-07-01 12:00"), minutes: 12, dice: &dice); #expect(find != nil) }
+    }
+
     @Test func tenMinutesIsLongEnough() throws {
         var wag = Wag(), dice = LoadedDice(state: 1)
         let short = wag.goOut(date("2026-07-01 10:07"), minutes: 9, dice: &dice)
