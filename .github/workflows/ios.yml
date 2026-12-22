@@ -20,3 +20,35 @@ jobs:
           xcodebuild -version; xcrun simctl list runtimes | grep iOS
           swift test --package-path Packages/WagKit 2>&1 | grep -vE '^\[[0-9]+/[0-9]+\]' | tail -120
           exit ${PIPESTATUS[0]}
+
+  app:
+    name: App
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          set -o pipefail
+          xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error:|warning:|BUILD|note: ' | sort -u | head -150
+      - name: Photograph every screen
+        run: tools/screens.sh build/Build/Products/Debug-iphonesimulator/WagMeet.app shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 3
+
+  post-room:
+    name: Post room
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd supabase/tests && npm ci && npm test

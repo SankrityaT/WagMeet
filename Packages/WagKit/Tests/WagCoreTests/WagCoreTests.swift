@@ -98,7 +98,8 @@ struct Sharing {
         try await luna.postie(relay).send(luna.wag, now: now)
         try await bean.collect(relay)
         #expect(bean.wag.atThePark(now).isEmpty)
-        #expect(luna.wag.meet(bean.sniff, at: nil, on: now) == .blocked)
+        let again = luna.wag.meet(bean.sniff, at: nil, on: now)
+        #expect(again == .blocked)
         #expect(luna.wag.friends.isEmpty)
     }
 
@@ -140,7 +141,8 @@ struct Sharing {
     @Test func rememberedDogsNeverLeaveThePhone() async throws {
         let relay = NosyRelay()
         var luna = Phone("Luna")
-        let id = try #require(luna.wag.remember(tag("Ziggy"), at: "Willow Park", on: now))
+        let added = luna.wag.remember(tag("Ziggy"), at: "Willow Park", on: now)
+        let id = try #require(added)
         luna.wag.setWalkBuddy(id, true)
         luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
         try await luna.postie(relay).send(luna.wag, now: now)
@@ -217,16 +219,18 @@ struct Sniffing {
 
     @Test func rememberedDogBecomesReal() throws {
         var luna = Phone("Luna"); let bean = Phone("Bean")
-        let id = try #require(luna.wag.remember(tag("bean"), at: nil, on: now))
+        let added = luna.wag.remember(tag("bean"), at: nil, on: now)
+        let id = try #require(added)
         #expect(luna.wag.remembered(like: bean.wag.dog!).map(\.id) == [id])
-        #expect(luna.wag.meet(bean.sniff, at: nil, on: now, insteadOf: id) == .new(id))
+        let met = luna.wag.meet(bean.sniff, at: nil, on: now, insteadOf: id)
+        #expect(met == .new(id))
         #expect(luna.wag.friends.count == 1 && luna.wag.friends[0].hasSniffed && !luna.wag.friends[0].isWalkBuddy)
     }
 
     @Test func newPhoneAsksToSniffAgain() {
         var luna = Phone("Luna"); luna.meet(Phone("Bean"), buddy: true)
-        #expect(!luna.wag.adopt(key: Data([1]))); #expect(!luna.wag.adopt(key: Data([1])))
-        #expect(luna.wag.adopt(key: Data([2])) && luna.wag.walkBuddies.isEmpty && luna.wag.friends.count == 1)
+        let first = luna.wag.adopt(key: Data([1])), same = luna.wag.adopt(key: Data([1])), moved = luna.wag.adopt(key: Data([2]))
+        #expect(!first && !same && moved && luna.wag.walkBuddies.isEmpty && luna.wag.friends.count == 1)
     }
 }
 

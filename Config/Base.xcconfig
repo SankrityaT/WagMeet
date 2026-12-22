@@ -1,0 +1,7 @@
+// Left empty, the app runs entirely on the phone and says so: tags, pack and diary all work,
+// and walks are not shared. Fill these in through Config/Secrets.xcconfig, which git ignores.
+WAG_RELAY_HOST =
+WAG_RELAY_KEY =
+WAG_CONTACT_EMAIL =
+
+#include? "Secrets.xcconfig"

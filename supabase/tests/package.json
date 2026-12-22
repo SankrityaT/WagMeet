@@ -1,0 +1,1 @@
+{ "name": "wagmeet-post-room-tests", "private": true, "type": "module", "scripts": { "test": "node --test" }, "dependencies": { "@electric-sql/pglite": "^0.6.4" } }
