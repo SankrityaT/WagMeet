@@ -507,6 +507,16 @@ struct LookingBack {
         #expect(old.friends == luna.wag.friends && old.walks.first?.times == 1 && old.closet == [.bandana] && old.hasSeasons)
     }
 
+    @Test func theDiaryOpensAsASpreadsheet() throws {
+        var luna = Phone("Luna"), dice = LoadedDice(state: 7)
+        luna.meet(Phone("=SUM(A1)"), buddy: true)
+        luna.wag.goOut(date("2026-07-01 12:00"), minutes: 12, park: "The \"big\" one", dice: &dice)
+        luna.wag.toggle(luna.wag.friends[0].id, on: luna.wag.walks[0].id)
+        let lines = luna.wag.spreadsheet().components(separatedBy: "\r\n")
+        let found = try #require(luna.wag.walks[0].finds.first.flatMap(Finds.named))
+        #expect(lines == ["Day,Park,Walks,With,Found", "\"2026-07-01\",\"The \"\"big\"\" one\",\"1\",\"'=SUM(A1)\",\"\(found.name)\""])
+    }
+
     @Test func remindersKnowTheirDays() {
         #expect(!Reminders().isOn)
         let some = Reminders(morning: 480, evening: 1080, days: [2, 7])

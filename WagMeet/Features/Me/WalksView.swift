@@ -185,19 +185,11 @@ private struct WalkSheet: View {
     }
 }
 
-/// The whole diary as a spreadsheet, for keeping.
+/// The diary, ready to be sent wherever you choose.
 nonisolated struct WalkList: Transferable {
     let text: String
 
-    init(_ wag: Wag) {
-        func quoted(_ words: String) -> String { "\"" + words.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
-        let names = Dictionary(uniqueKeysWithValues: wag.friends.map { ($0.id, $0.tag.name) })
-        let lines = wag.walks.map { walk in
-            [walk.day.formatted(.iso8601.year().month().day()), walk.park, "\(walk.times)", walk.friends.compactMap { names[$0] }.joined(separator: ", "),
-             walk.finds.compactMap { Finds.named($0)?.name }.joined(separator: ", ")].map(quoted).joined(separator: ",")
-        }
-        text = (["Day,Park,Walks,With,Found"] + lines).joined(separator: "\r\n")
-    }
+    init(_ wag: Wag) { text = wag.spreadsheet() }
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .commaSeparatedText) { Data($0.text.utf8) }.suggestedFileName("Walks.csv")

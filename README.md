@@ -2,17 +2,19 @@
 
 You know every dog at the park. WagMeet remembers them, and shows your friends when you're heading out.
 
-- **Park**: a living park showing which friends are out. One tap says you're going, and always names exactly who can see it.
+- **Park**: a living park that changes with the light and the season, and shows which friends are out. One tap says you're going, and always names exactly who can see it.
 - **Pack**: every dog you've met, peeking over the fence. Add dogs from memory too.
+- **Finds**: stay out ten minutes and your dog brings something home. 36 things in six sets, some only after dark or in winter.
+- **Your dog**: drawn by you, dressed in clothes it earns, with a walk calendar, reminders in its own words, and a card to share.
 - **Sniff**: two phones scan each other's tags, screen to camera. No server, no account.
-- **Tags**: each dog becomes a tag you can tilt and flip.
-- **For the walk**: a diary, a hot pavement check, a guide to first hellos, and a yellow ribbon for dogs who need space.
+- **Outside the app**: three widgets, and a lock screen card while you're out.
+- **For the walk**: a hot pavement check, a guide to first hellos, and a yellow ribbon for dogs who need space.
 
 No location, no strangers, no photos, no typing to each other. How that works: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Run it
 
-Open `WagMeet.xcodeproj` in Xcode 26 or later and press Run. It works straight away on the phone alone. To run on a real iPhone, copy `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig` and add your team.
+Open `WagMeet.xcodeproj` in Xcode 26 or later and press Run. It works straight away on the phone alone. To run on a real iPhone, copy `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig` and add your team. Xcode then sets up the App Group the widgets read from.
 
 To share walks between phones, apply `supabase/migrations` to a Supabase project and add its host and publishable key to the same file.
 
@@ -20,9 +22,10 @@ To share walks between phones, apply `supabase/migrations` to a Supabase project
 
 | | |
 |---|---|
-| `Packages/WagKit/Sources/WagCore` | Every rule about who sees what, storage, pairing and sealing. No UI. |
-| `Packages/WagKit/Sources/DogKit` | The drawn dogs and how they move. |
-| `WagMeet` | The app. |
+| `Packages/WagKit/Sources/WagCore` | Every rule: who sees what, storage, pairing, sealing, finds and clothes. No UI. |
+| `Packages/WagKit/Sources/DogKit` | The drawn dogs, finds and clothes, and how they move. |
+| `WagMeet` | The app. `Core/Theme.swift` and `Shared/Frames.swift` hold the one system every screen is built from. |
+| `WagMeetShared`, `WagMeetWidgets` | The park scenery, the widgets and the lock screen card. |
 | `supabase` | The server: three functions that pass sealed envelopes. |
 | `tools/screens.sh` | Photographs every screen on several simulators. |
 

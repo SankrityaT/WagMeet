@@ -384,6 +384,25 @@ public struct Wag: Codable, Hashable, Sendable {
 
     public func has(_ set: FindSet) -> Int { set.finds.count { found[$0.id] != nil } }
 
+    /// The whole diary as a spreadsheet, for keeping. Dogs' names come from other people's phones,
+    /// so one that looks like a formula is stopped from being one.
+    public func spreadsheet(calendar: Calendar = .current) -> String {
+        func cell(_ words: String) -> String {
+            let isFormula = words.first.map { "=+-@".contains($0) } ?? false
+            return "\"" + (isFormula ? "'" : "") + words.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+        }
+        let names = Dictionary(friends.map { ($0.id, $0.tag.name) }) { first, _ in first }
+        // This phone's own dates. Left alone, this style writes them as London would.
+        var iso = Date.ISO8601FormatStyle.iso8601
+        iso.timeZone = calendar.timeZone
+        let day = iso.year().month().day()
+        let lines = walks.map { walk in
+            [walk.day.formatted(day), walk.park, "\(walk.times)", walk.friends.compactMap { names[$0] }.joined(separator: ", "),
+             walk.finds.compactMap { Finds.named($0)?.name }.joined(separator: ", ")].map(cell).joined(separator: ",")
+        }
+        return (["Day,Park,Walks,With,Found"] + lines).joined(separator: "\r\n")
+    }
+
     // MARK: Dressing up
 
     /// How far along a piece of clothing is: what you have, and what it takes.
