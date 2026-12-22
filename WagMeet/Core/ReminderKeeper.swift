@@ -23,8 +23,15 @@ enum ReminderKeeper {
     static func update(_ wag: Wag, isDemo: Bool) {
         guard !isDemo else { return }
         let centre = UNUserNotificationCenter.current()
-        centre.removePendingNotificationRequests(withIdentifiers: (1...7).flatMap { day in [0, 1].map { "\(mark)\(day).\($0)" } })
+        centre.removePendingNotificationRequests(withIdentifiers: (1...7).flatMap { day in [0, 1].map { "\(mark)\(day).\($0)" } } + [mark + "shots"])
         guard let name = wag.dog?.name else { return }
+        if wag.reminders.shots, let shots = wag.dog?.shots {
+            let content = UNMutableNotificationContent()
+            (content.title, content.body) = ("\(name) has a vet thing coming up", "Shots are due this month. Maybe don't say it out loud.")
+            content.sound = .default
+            let when = DateComponents(calendar: Calendar(identifier: .gregorian), year: shots.year, month: shots.month, day: 1, hour: 10)
+            centre.add(UNNotificationRequest(identifier: mark + "shots", content: content, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+        }
         for (index, minute) in [wag.reminders.morning, wag.reminders.evening].enumerated() {
             guard let minute else { continue }
             for day in wag.reminders.days {

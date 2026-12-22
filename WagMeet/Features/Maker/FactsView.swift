@@ -4,6 +4,9 @@ import SwiftUI
 /// The few things another dog person would want to know.
 struct FactsForm: View {
     @Binding var tag: DogTag
+    /// Only for your own dog, and only once you're past the first run.
+    var asksAboutShots = false
+    @Environment(AppModel.self) private var model
 
     static func trouble(_ name: String) -> String? {
         switch NameFilter.check(name) {
@@ -35,6 +38,37 @@ struct FactsForm: View {
             Titled(title: "Treats from friends") {
                 Wrap { ForEach(DogTag.Treats.allCases, id: \.self) { treat in Chip(title: treat.word, isOn: tag.treats == treat) { tag.treats = treat } } }
             }
+            if asksAboutShots { shots }
+        }
+    }
+}
+
+private extension FactsForm {
+    var shots: some View {
+        Titled(title: "Shots") {
+            Rows {
+                Toggle(isOn: Binding(get: { tag.shots != nil }, set: { on in
+                    Haptics.shared.tap()
+                    withAnimation(.snappy) { tag.shots = on ? Shots.choices(model.now)[12] : nil }
+                })) { RowWords(icon: "cross.case.fill", title: "Say they're up to date") }
+                    .tint(Tone.leaf)
+                    .rowRoom()
+                if let current = tag.shots {
+                    let months = Shots.choices(model.now)
+                    HStack(spacing: Space.s) {
+                        RowWords(icon: "calendar", title: "Good until")
+                        Spacer(minLength: 0)
+                        Picker("Good until", selection: Binding(get: { current }, set: { tag.shots = $0 })) {
+                            // One that has already run out stays in the list until it's changed.
+                            ForEach(months.contains(current) ? months : [current] + months, id: \.self) { Text($0.word).tag($0) }
+                        }
+                        .labelsHidden()
+                        .tint(Tone.ink)
+                    }
+                    .rowRoom()
+                }
+            }
+            Text("Friends see this as your word. WagMeet doesn't check it or ask for papers.").font(.wagSmall).foregroundStyle(Tone.soft)
         }
     }
 }

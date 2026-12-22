@@ -26,7 +26,7 @@ A first guess, not checked against search numbers. Nothing here repeats a word f
 puppy,pet,park,walking,diary,widget,cozy,collection,reminder,friends,playdate,leash,journal,treasure
 ```
 
-## Description (1408 of 4000)
+## Description (1458 of 4000)
 ```
 Stay out ten minutes and your dog brings something home. A good stick. One sock, never two. Once in a while, the golden ball.
 
@@ -37,7 +37,7 @@ WALK, AND SEE WHAT COMES BACK
 There are 36 finds in six sets. Some only turn up after dark, some only in winter, and a few are rare. Walks, friends and finished sets earn hats, glasses and scarves. Nothing is for sale.
 
 KNOW EVERY DOG AT THE PARK
-Swap tags with a dog you've just met, phone to phone. WagMeet remembers their name, what they love, whether they need space, and what their human is called, because everyone forgets.
+Swap tags with a dog you've just met, phone to phone. WagMeet remembers their name, what they love, whether they need space, whether their human says the shots are up to date, and what that human is called, because everyone forgets.
 
 SAY WHEN YOU'RE HEADING OUT
 Pick which friends can see your walks. They see that you're going, what you call the park and roughly when. It disappears when you're home.

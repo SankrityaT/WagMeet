@@ -67,11 +67,24 @@ public struct Reminders: Codable, Hashable, Sendable {
     public var evening: Int?
     /// 1 is Sunday, the way the calendar counts.
     public var days: Set<Int>
+    /// A nudge at the start of the month your dog's shots run out.
+    public var shots: Bool
 
-    public init(morning: Int? = nil, evening: Int? = nil, days: Set<Int> = Set(1...7)) {
+    public init(morning: Int? = nil, evening: Int? = nil, days: Set<Int> = Set(1...7), shots: Bool = false) {
         self.morning = morning
         self.evening = evening
         self.days = days
+        self.shots = shots
+    }
+
+    private enum CodingKeys: String, CodingKey { case morning, evening, days, shots }
+
+    public init(from decoder: any Decoder) throws {
+        let box = try decoder.container(keyedBy: CodingKeys.self)
+        morning = try box.decodeIfPresent(Int.self, forKey: .morning)
+        evening = try box.decodeIfPresent(Int.self, forKey: .evening)
+        days = try box.decodeIfPresent(Set<Int>.self, forKey: .days) ?? Set(1...7)
+        shots = try box.decodeIfPresent(Bool.self, forKey: .shots) ?? false
     }
 
     public var isOn: Bool { !days.isEmpty && (morning != nil || evening != nil) }

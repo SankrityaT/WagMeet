@@ -26,7 +26,7 @@ for pair in "${DEVICES[@]}"; do
   shot "$D" "$short-03-walking" WAG_DEMO=pack WAG_TAB=park WAG_WALK=1 WAG_HOUR=18
   for m in 4 7 10; do shot "$D" "$short-04-month-$m" WAG_DEMO=pack WAG_TAB=park WAG_MONTH=$m; done
   WAIT=4 shot "$D" "$short-05-brought" WAG_DEMO=pack WAG_SCREEN=brought
-  for s in draw facts promise find missing dressup share tag met maker remember walks reminders settings safety audience parkname human paw guide grownup emptypark emptypack emptyfinds emptywalks; do shot "$D" "$short-10-$s" WAG_DEMO=pack WAG_SCREEN=$s; done
+  for s in draw facts ontag promise find missing dressup share tag met maker remember walks reminders settings safety audience parkname human paw guide grownup emptypark emptypack emptyfinds emptywalks; do shot "$D" "$short-10-$s" WAG_DEMO=pack WAG_SCREEN=$s; done
   if [ $short != ipad ]; then
     xcrun simctl ui "$D" appearance dark
     for t in park pack finds me sniff; do shot "$D" "$short-20-dark-$t" WAG_DEMO=pack WAG_TAB=$t WAG_HOUR=22; done

@@ -45,7 +45,7 @@ jobs:
         run: |
           case "$NAME" in
             Core*) tools/use.sh "iPhone 17 Pro" testFirstRunThenAWalkThenComingBack testAGoodWalkBringsSomethingHome testBlockingRemovesADog testForgettingCanBeUndone \
-                     testGoingQuietHidesEveryone testUnderAgeCannotSniff testSettingsOpenFromTheDogsPage testNothingClaimsToBeSentWithoutAServer ;;
+                     testGoingQuietHidesEveryone testUnderAgeCannotSniff testSettingsOpenFromTheDogsPage testShotsGoOnTheTagAndComeOff testNothingClaimsToBeSentWithoutAServer ;;
             Everything*) tools/use.sh "iPhone 17 Pro" testEveryScreenLinesUp ;;
             "Every screen") tools/use.sh "iPhone 17 Pro" testScreens ;;
             Small*) tools/use.sh "iPhone SE (3rd generation)" testScreensWithLargeText ;;

@@ -17,12 +17,14 @@ public struct DogTag: Codable, Hashable, Sendable {
     public var treats: Treats
     /// What the dog has on. Friends see the outfit your dog was wearing when they met.
     public var wearing: [Wear]
+    /// When the dog's shots run out, if its human chose to say.
+    public var shots: Shots?
 
     public static let maxName = 18
     public static let maxPlays = 3
 
     public init(name: String, breed: String = Breed.mixID, age: Age = .grown, look: DogLook,
-                plays: Set<Play> = [], space: Space = .easygoing, treats: Treats = .askFirst, wearing: [Wear] = []) {
+                plays: Set<Play> = [], space: Space = .easygoing, treats: Treats = .askFirst, wearing: [Wear] = [], shots: Shots? = nil) {
         self.name = name
         self.breed = breed
         self.age = age
@@ -31,9 +33,10 @@ public struct DogTag: Codable, Hashable, Sendable {
         self.space = space
         self.treats = treats
         self.wearing = Wear.tidy(wearing)
+        self.shots = shots
     }
 
-    private enum CodingKeys: String, CodingKey { case name, breed, age, look, plays, space, treats, wearing }
+    private enum CodingKeys: String, CodingKey { case name, breed, age, look, plays, space, treats, wearing, shots }
 
     /// Clothes this version has never heard of are left out, so a newer phone can still be sniffed.
     public init(from decoder: any Decoder) throws {
@@ -47,16 +50,18 @@ public struct DogTag: Codable, Hashable, Sendable {
         treats = try box.decode(Treats.self, forKey: .treats)
         let worn = (try? box.decodeIfPresent([String].self, forKey: .wearing)) ?? []
         wearing = Wear.tidy(worn.prefix(12).compactMap(Wear.init(rawValue:)))
+        shots = (try? box.decodeIfPresent(Shots.self, forKey: .shots)) ?? nil
     }
 
     /// A tag from another phone is untrusted input. Anything out of shape is trimmed or refused.
-    public func cleaned() -> DogTag? {
+    public func cleaned(_ now: Date = .now) -> DogTag? {
         guard NameFilter.check(name) == .ok else { return nil }
         var tag = self
         tag.name = NameFilter.tidy(name)
         if !Breed.all.contains(where: { $0.id == breed }) { tag.breed = Breed.mixID }
         tag.plays = Set(Play.allCases.filter(plays.contains).prefix(Self.maxPlays))
         tag.wearing = Wear.tidy(wearing)
+        if shots?.isBelievable(now) == false { tag.shots = nil }
         return tag
     }
 }

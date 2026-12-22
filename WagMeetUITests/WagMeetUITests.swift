@@ -182,6 +182,19 @@ final class WagMeetUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Keep it all"].waitForExistence(timeout: 5), "Asks first")
     }
 
+    /// What an owner says about shots is theirs to say and to take back, and reminders follow it.
+    @MainActor func testShotsGoOnTheTagAndComeOff() {
+        let app = open(["WAG_DEMO": "pack", "WAG_TAB": "me"])
+        tap(starting("On the tag", in: app.buttons), "On the tag")
+        let shots = starting("Say they're up to date", in: app.switches)
+        XCTAssertTrue(shots.waitForExistence(timeout: 8))
+        app.swipeUp()
+        flip(shots, to: "0")
+        tap(app.buttons["Save"], "Save")
+        tap(starting("Reminders", in: app.buttons), "Reminders")
+        XCTAssertTrue(app.switches.matching(NSPredicate(format: "label CONTAINS 'Say when they run out'")).firstMatch.waitForExistence(timeout: 8))
+    }
+
     /// With no server there is nobody to say hello to, and the app has to say so.
     @MainActor func testNothingClaimsToBeSentWithoutAServer() {
         let app = open(["WAG_DEMO": "pack", "WAG_SCREEN": "tag", "WAG_SHARING": "off"])
@@ -213,7 +226,7 @@ final class WagMeetUITests: XCTestCase {
         }
 
         var out: CGRect?, edges: (left: CGFloat, right: CGFloat)?
-        for name in ["tag", "met", "brought", "find", "dressup", "share", "maker", "safety", "settings", "reminders", "audience", "parkname", "walks", "paw", "guide", "remember", "facts", "promise", "draw"] {
+        for name in ["tag", "met", "brought", "find", "dressup", "share", "maker", "safety", "settings", "reminders", "audience", "parkname", "walks", "paw", "guide", "remember", "facts", "ontag", "promise", "draw"] {
             let app = open(["WAG_DEMO": "pack", "WAG_SCREEN": name, "WAG_STILL": "1"])
             guard stands(app) else { wrong.append("\(name) fell over"); continue }
             let width = app.frame.width
@@ -240,7 +253,7 @@ final class WagMeetUITests: XCTestCase {
     private static let screens: [(String, [String: String])] = [
         ("hello", ["WAG_DEMO": "new"]), ("park", ["WAG_TAB": "park"]), ("walking", ["WAG_TAB": "park", "WAG_WALK": "1", "WAG_HOUR": "18"]),
         ("night", ["WAG_TAB": "park", "WAG_HOUR": "22"]), ("summer", ["WAG_TAB": "park", "WAG_MONTH": "7"]), ("pack", ["WAG_TAB": "pack"]), ("finds", ["WAG_TAB": "finds"]), ("me", ["WAG_TAB": "me"]), ("sniff", ["WAG_TAB": "sniff"]),
-    ] + ["tag", "met", "brought", "find", "missing", "dressup", "share", "maker", "draw", "facts", "promise", "safety", "settings", "reminders", "audience", "parkname", "human", "walks", "paw", "guide",
+    ] + ["tag", "met", "brought", "find", "missing", "dressup", "share", "maker", "draw", "facts", "ontag", "promise", "safety", "settings", "reminders", "audience", "parkname", "human", "walks", "paw", "guide",
          "grownup", "emptypark", "emptypack", "emptyfinds", "emptywalks"].map { ($0, ["WAG_SCREEN": $0]) }
 
     @MainActor func testScreens() throws { try audit("normal", []) }

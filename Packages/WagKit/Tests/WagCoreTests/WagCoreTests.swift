@@ -270,6 +270,40 @@ struct Sniffing {
     }
 }
 
+@Suite("Shots")
+struct ShotsRunOut {
+    @Test func goodUntilTheMonthIsOver() throws {
+        let march = try #require(Shots(year: 2027, month: 3))
+        #expect(march.areGood(date("2027-03-31 23:00")) && !march.areGood(date("2027-04-01 00:30")))
+        #expect(Shots(until: date("2027-03-17 12:00")) == march && Shots(year: 2027, month: 13) == nil)
+        let choices = Shots.choices(date("2026-12-22 14:00"))
+        #expect(choices.first == Shots(year: 2026, month: 12) && choices.last == Shots(year: 2029, month: 12) && choices.count == 37)
+    }
+
+    @Test func theyTravelOnTheTagButNonsenseDoesNot() throws {
+        let me = Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation, key = Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation
+        var bean = tag("Bean")
+        bean.shots = Shots(until: .now.addingTimeInterval(200 * 86_400))
+        #expect(try Sniff.read(Sniff(tag: bean, key: key).code(), me: me).tag.shots == bean.shots)
+        var silly = bean
+        silly.shots = Shots(year: 2199, month: 1)
+        #expect(try Sniff.read(Sniff(tag: silly, key: key).code(), me: me).tag.shots == nil)
+
+        // A tag from an older phone has none, and a broken one is ignored, not refused.
+        var loose = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(bean)) as? [String: Any])
+        for odd in [202_713, -5, "soon", nil] as [Any?] {
+            loose["shots"] = odd
+            let read = try JSONDecoder().decode(DogTag.self, from: JSONSerialization.data(withJSONObject: loose))
+            #expect(read.shots == nil && read.name == "Bean")
+        }
+    }
+
+    @Test func anOldReminderFileStillOpens() throws {
+        let old = try JSONDecoder().decode(Reminders.self, from: Data(#"{"morning":480,"days":[2,3]}"#.utf8))
+        #expect(old.morning == 480 && old.evening == nil && old.days == [2, 3] && !old.shots)
+    }
+}
+
 @Suite("Names")
 struct Names {
     @Test(arguments: ["Luna", "Mr. Biscuit", "Bassett", "Shiitake", "Scunthorpe", "Dickens", "Cockapoo", "M1lo", "R2D2", "Zoë", "犬太郎", "Princess Peach", "Hello"])

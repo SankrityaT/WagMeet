@@ -65,6 +65,10 @@ struct TagView: View {
         return Rows {
             if friend.hasSniffed { buddy(friend) }
             Button { isNaming = true } label: { LinkRow(icon: "person.fill", title: "\(friend.tag.name)'s human", value: friend.human ?? "Add a name") }.buttonStyle(.row)
+            if friend.hasSniffed, let shots = friend.tag.shots {
+                LinkRow(icon: "cross.case.fill", title: shots.words(model.now), detail: "\(friend.human ?? "\(friend.tag.name)'s human") says so. WagMeet hasn't checked.", goes: false)
+                    .accessibilityElement(children: .combine)
+            }
             LinkRow(icon: "calendar", title: count == 0 ? "No walks together yet" : count.of("walk") + " together", detail: met(friend), goes: false)
         }
     }
@@ -243,6 +247,7 @@ struct HangingTag: View {
         var lines = [tag.plainSummary, tag.space.word, tag.treats.word]
         let plays = DogTag.Play.allCases.filter(tag.plays.contains).map(\.word)
         if !plays.isEmpty { lines.insert(plays.joined(separator: ", "), at: 1) }
+        if let shots = tag.shots { lines.append(shots.words(.now)) }
         return lines
     }
 

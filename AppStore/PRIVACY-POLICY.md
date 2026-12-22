@@ -14,7 +14,7 @@ open them.
 
 ## What stays on your phone
 
-- Your dog's name, drawing and likes, and what you call your park.
+- Your dog's name, drawing and likes, the month its shots run out if you say so, and what you call your park.
 - The dogs you've met or remembered, and any first names you noted for their people.
 - Your walk diary: the day, the park's name, who came along if you added them, and what your dog found. Not the time.
 - Your reminders, and whether your iPhone confirmed you are 18 or older. Never your age.
@@ -24,7 +24,7 @@ These are in your iPhone's own backup, if you use one. We never receive them.
 ## What leaves your phone, and only if you turn it on
 
 **Sniffing.** Your dog's tag is shown as a code on your screen. It holds the dog's name, drawing and
-likes, plus a key that lets the two phones recognise each other. It goes from screen to camera, not through us.
+likes, the month its shots run out if you chose to say, plus a key that lets the two phones recognise each other. It goes from screen to camera, not through us.
 
 **Sharing walks.** For each friend you choose, your phone sends a sealed envelope saying you're going, what you call
 the park and the time to the nearest quarter hour, or one of four ready-made hellos. We store the envelope so your

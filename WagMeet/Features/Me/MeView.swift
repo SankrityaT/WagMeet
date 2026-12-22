@@ -106,7 +106,7 @@ struct EditFactsSheet: View {
     var body: some View {
         Page(title: "On the tag") {
             if let dog = tag ?? model.wag.dog {
-                FactsForm(tag: Binding(get: { tag ?? dog }, set: { tag = $0 }))
+                FactsForm(tag: Binding(get: { tag ?? dog }, set: { tag = $0 }), asksAboutShots: true)
             }
         } footer: {
             Button("Save") {

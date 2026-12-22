@@ -29,12 +29,28 @@ The rule behind every decision: **the safest thing to do with somebody's informa
 | Nobody is written down without you | The diary never fills in who was there. You tap whoever came, if you want to. |
 | People's names stay with you | "Bean's human is Priya" is a note on your phone. It is in no tag and no envelope (`aPersonsNameNeverTravels`). |
 | Widgets know very little | They read one small file (`Glance`) that has your dog, seven yes or no days and one find. No friends, parks or times are ever written to it. |
+| Nobody is told more than the owner said | Shots are a month and a year the owner typed (`Shots`). Friends see whose word it is, and that WagMeet hasn't checked. |
 | Reminders are the phone's own | Local notifications, in the dog's words. Nothing is sent, and there is no push token. |
 | Nothing pushes you to walk | No streaks, no scores against other people, nothing for sale. A quiet day costs you nothing. |
 | Adults only for meeting | Apple's Declared Age Range. We keep yes or no, never an age. Declining counts as no. |
 | Leaving is easy | Forget, block, or delete everything, which also empties waiting envelopes. |
 
 The sharing, blocking, quiet, naming, storage, diary and server rules are tested in `Packages/WagKit/Tests` and `supabase/tests`.
+
+## Why there are no ID checks and no scores
+
+Airbnb checks IDs because strangers book strangers. Here nobody can be found, and a dog only joins your pack when two
+people stand next to each other and scan. That is the check.
+
+- **No IDs or selfies.** The safest pile of driving licences is the one that was never collected. Apple answers the one
+  question we need, whether someone is 18, without telling us who they are.
+- **No score for a person, shown or hidden.** Rating the people at your own park starts feuds, and a secret score is a
+  judgement nobody can see or argue with. The tag has facts instead: when you met, and how often you've walked together.
+- **Dogs get the owner's word, not a badge.** Shots are shown as what the owner says. "Verified" would be a promise we
+  can't keep.
+
+**This changes the day strangers can find each other in WagMeet.** Before that ships it would need a real identity check
+that hands us a yes or no and never the document, people who read reports, a way to appeal, and a lawyer.
 
 ## What this does not do
 

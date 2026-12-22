@@ -34,6 +34,12 @@ extension DogTag.Space {
     }
 }
 
+extension Shots {
+    /// "March 2027"
+    var word: String { begins.formatted(.dateTime.month(.wide).year()) }
+    func words(_ now: Date) -> String { areGood(now) ? "Shots good until \(word)" : "Shots were good until \(word)" }
+}
+
 extension DogTag.Treats {
     var word: String {
         switch self {

@@ -90,7 +90,7 @@ final class AppModel {
         guard wag != before else { return result }
         save()
         showCard()
-        if before.reminders != wag.reminders || before.dog?.name != wag.dog?.name { ReminderKeeper.update(wag, isDemo: vault == nil) }
+        if before.reminders != wag.reminders || before.dog?.name != wag.dog?.name || before.dog?.shots != wag.dog?.shots { ReminderKeeper.update(wag, isDemo: vault == nil) }
         if before.myWalk != wag.myWalk || before.isQuiet != wag.isQuiet || before.audience.map(\.id) != wag.audience.map(\.id) { refresh() }
         return result
     }

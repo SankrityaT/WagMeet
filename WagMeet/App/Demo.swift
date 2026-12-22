@@ -33,6 +33,7 @@ enum Demo {
         case "draw": OnboardingView(start: .draw, tag: model.wag.dog)
         case "facts": OnboardingView(start: .facts, tag: model.wag.dog)
         case "promise": OnboardingView(start: .promise, tag: model.wag.dog)
+        case "ontag": EditFactsSheet()
         case "safety": pushed { SafetyView() }
         case "settings": pushed { SettingsView() }
         case "reminders": pushed { RemindersView() }
@@ -83,7 +84,7 @@ enum Demo {
         let now = calendar.date(bySettingHour: settings["WAG_HOUR"].flatMap(Int.init) ?? 14, minute: 5, second: 0, of: today) ?? today
         var wag = Wag()
         guard kind != "new" else { return AppModel(demo: wag, key: .init(), now: now) }
-        wag.dog = DogTag(name: "Luna", breed: "husky", look: Breed.named("husky").look, plays: [.chase, .fetch], space: .easygoing)
+        wag.dog = DogTag(name: "Luna", breed: "husky", look: Breed.named("husky").look, plays: [.chase, .fetch], space: .easygoing, shots: Shots(until: now.addingTimeInterval(95 * 86_400)))
         wag.park = "Willow Park"
         wag.isAdult = settings["WAG_ADULT"] != "0"
         guard kind == "pack" else { return AppModel(demo: wag, key: .init(), now: now) }
@@ -93,7 +94,8 @@ enum Demo {
             ("Pepper", "dachshund", .needsSpace, 40, [.beanie]), ("Bean", "shiba", .slowHello, nil, []), ("Olive", "pug", .easygoing, nil, [.shades]), ("Scout", "beagle", .easygoing, nil, []),
         ]
         for dog in cast {
-            let tag = DogTag(name: dog.name, breed: dog.breed, look: Breed.named(dog.breed).look, plays: [.chase, .nap], space: dog.space, wearing: dog.wearing)
+            let tag = DogTag(name: dog.name, breed: dog.breed, look: Breed.named(dog.breed).look, plays: [.chase, .nap], space: dog.space, wearing: dog.wearing,
+                             shots: dog.name == "Bean" ? Shots(until: now.addingTimeInterval(120 * 86_400)) : nil)
             guard case let .new(id) = wag.meet(Sniff(tag: tag, key: Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation), at: "Willow Park", on: now.addingTimeInterval(-9 * 86_400)) else { continue }
             guard dog.name != "Scout" else { continue }
             wag.setWalkBuddy(id, true)

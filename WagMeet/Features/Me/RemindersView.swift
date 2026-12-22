@@ -23,6 +23,7 @@ struct RemindersView: View {
                 }
             }
             if reminders.morning != nil || reminders.evening != nil { Titled(title: "On these days") { days } }
+            Rows { shots }
             Text("Your phone does the reminding, so nobody else knows when you walk. Skipping a day is fine.").font(.wagSmall).foregroundStyle(Tone.soft)
         }
     }
@@ -75,6 +76,22 @@ struct RemindersView: View {
         .rowRoom()
     }
 
+    private var shots: some View {
+        let due = model.wag.dog?.shots
+        return Toggle(isOn: Binding(get: { reminders.shots && due != nil }, set: { on in Task { await remindOfShots(on) } })) {
+            RowWords(icon: "cross.case.fill", title: "Shots", detail: due.map { "The first of \($0.word)" } ?? "Say when they run out on \(model.dogName)'s tag first")
+        }
+        .tint(Tone.leaf)
+        .disabled(due == nil)
+        .rowRoom()
+    }
+
+    private func remindOfShots(_ on: Bool) async {
+        guard await isAllowed(on) else { return }
+        Haptics.shared.tap()
+        model.change { $0.reminders.shots = on }
+    }
+
     @ViewBuilder private func time(_ title: String, _ path: WritableKeyPath<Reminders, Int?>) -> some View {
         if let minute = reminders[keyPath: path] {
             DatePicker("\(title) walk", selection: Binding(get: { Self.date(minute) }, set: { put(path, Self.minute($0)) }), displayedComponents: .hourAndMinute)
@@ -117,11 +134,15 @@ struct RemindersView: View {
 
     private func put(_ path: WritableKeyPath<Reminders, Int?>, _ minute: Int?) { model.change { $0.reminders[keyPath: path] = minute } }
 
+    /// Turning one on needs the phone's say. Turning one off never does.
+    private func isAllowed(_ on: Bool) async -> Bool {
+        guard on, !model.isDemo else { return true }
+        isRefused = !(await ReminderKeeper.mayRemind())
+        return !isRefused
+    }
+
     private func turn(_ path: WritableKeyPath<Reminders, Int?>, _ minute: Int?) async {
-        if minute != nil, !model.isDemo {
-            isRefused = !(await ReminderKeeper.mayRemind())
-            guard !isRefused else { return }
-        }
+        guard await isAllowed(minute != nil) else { return }
         Haptics.shared.tap()
         withAnimation(.snappy) { put(path, minute) }
     }

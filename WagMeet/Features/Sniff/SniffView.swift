@@ -188,7 +188,7 @@ struct MetView: View {
 
     private var summary: String {
         let plays = DogTag.Play.allCases.filter(met.tag.plays.contains).map(\.loved)
-        return [met.tag.plainSummary + ".", plays.isEmpty ? nil : "Loves \(plays.formatted(.list(type: .and)))." , met.tag.space.word + ".", met.tag.treats.word + "."].compactMap(\.self).joined(separator: " ")
+        return [met.tag.plainSummary + ".", plays.isEmpty ? nil : "Loves \(plays.formatted(.list(type: .and)))." , met.tag.space.word + ".", met.tag.treats.word + ".", met.tag.shots.map { $0.words(model.now) + ", they say." }].compactMap(\.self).joined(separator: " ")
     }
 
     private func sniffer(_ tag: DogTag, _ facing: DogView.Facing, _ seed: Int) -> some View {
