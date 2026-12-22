@@ -9,18 +9,18 @@ ID=com.SankrityaT.WagMeet; APP=build/Build/Products/Debug-iphonesimulator/WagMee
 bad=0
 
 shot() { # name, KEY=value...
-  local name=$1 file="$OUT/$KIND/$1.png" before='' after=''; shift
+  local name=$1 file="$OUT/$KIND/$1.png" before=0 after=0; shift
   xcrun simctl terminate "$D" $ID >/dev/null 2>&1
   # A Saturday morning in June. The dogs hold still.
   if ! env $(printf 'SIMCTL_CHILD_%s ' WAG_DEMO=pack WAG_STILL=1 WAG_MONTH=6 WAG_DAY=27 WAG_HOUR=9 "$@") perl -e 'alarm 90; exec @ARGV' xcrun simctl launch "$D" $ID >/dev/null; then
     echo "error: Couldn't open the app for $name"; bad=1; return
   fi
-  for _ in $(seq 20); do
+  for _ in $(seq 10); do
     sleep 2
     xcrun simctl io "$D" screenshot --type=png "$file" >/dev/null 2>&1 || continue
-    after=$(shasum "$file" | cut -c1-40)
-    # Two the same in a row means everything has arrived. An empty launch screen makes a very small file.
-    [ "$after" = "$before" ] && [ "$(wc -c < "$file")" -gt 90000 ] && break
+    after=$(wc -c < "$file" | tr -d ' ')
+    # Two the same size in a row means everything has arrived, give or take a shimmer in the glass. An empty launch screen is a very small file.
+    [ "$after" -gt 90000 ] && [ $(( (after > before ? after - before : before - after) * 500 )) -lt "$after" ] && break
     before=$after
   done
   echo "$(date +%T) $KIND $name $(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixel/{printf "%s ", $2}')"
