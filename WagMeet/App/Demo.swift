@@ -5,6 +5,7 @@ import SwiftUI
 extension AppModel {
     static func launch() -> AppModel {
         #if DEBUG
+        if Demo.isReset { try? Vault.standard().erase(); Identity.erase() }
         if let demo = Demo.model() { return demo }
         #endif
         return AppModel()
@@ -38,6 +39,9 @@ enum Demo {
         default: EmptyView()
         }
     }
+    static var isReset: Bool { settings["WAG_RESET"] == "1" }
+    /// Freezes the dogs, so tests aren't chasing them.
+    static var isStill: Bool { settings["WAG_STILL"] == "1" }
     static var hasScreen: Bool { settings["WAG_SCREEN"] != nil }
 
     private struct MakerDemo: View {

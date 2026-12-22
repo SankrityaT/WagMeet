@@ -11,7 +11,7 @@ jobs:
   app:
     name: App and privacy core
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Test the privacy core
@@ -22,19 +22,34 @@ jobs:
       - name: Build
         if: always()
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           set -o pipefail
           xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error:|warning:|BUILD|note: ' | sort -u | head -150
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build-for-testing 2>&1 | grep -E 'error:|warning:|BUILD|note: ' | sort -u | head -150
+      - name: Use it on iPhone, small iPhone and iPad
+        run: |
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;print([r for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1]['identifier'])")
+          failed=0
+          for type in "iPhone 17 Pro" "iPhone SE (3rd generation)" "iPad Pro 13-inch (M5)"; do
+            D=$(xcrun simctl create "$type" "$type" "$RUNTIME") || continue
+            echo "=== $type $(date +%T)"; xcrun simctl bootstatus "$D" -b >/dev/null; echo "booted $(date +%T)"
+            xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination "id=$D" -derivedDataPath build -parallel-testing-enabled NO \
+              CODE_SIGNING_ALLOWED=NO test-without-building 2>&1 | grep -E 'AUDIT|error:|Test Case.*(passed|failed)|\*\* TEST' || true
+            [ ${PIPESTATUS[0]} = 0 ] || failed=1
+            xcrun simctl shutdown "$D"
+          done
+          exit $failed
       - name: Photograph every screen
-        run: tools/screens.sh build/Build/Products/Debug-iphonesimulator/WagMeet.app shots
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 12
+        run: ONLY=0 tools/screens.sh build/Build/Products/Debug-iphonesimulator/WagMeet.app shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: shots
           path: shots
           if-no-files-found: ignore
-          retention-days: 3
+          retention-days: 7
 
   post-room:
     name: Post room

@@ -1,3 +1,4 @@
+import DogKit
 import SwiftUI
 
 @main
@@ -7,7 +8,9 @@ struct WagMeetApp: App {
     var body: some Scene {
         WindowGroup {
             #if DEBUG
-            if Demo.hasScreen { Demo.screen(model).environment(model).tint(Tone.ink) } else { RootView().environment(model) }
+            Group { if Demo.hasScreen { Demo.screen(model).tint(Tone.ink) } else { RootView() } }
+                .environment(model)
+                .environment(\.dogsHoldStill, Demo.isStill)
             #else
             RootView().environment(model)
             #endif

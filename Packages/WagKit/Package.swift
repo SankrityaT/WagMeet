@@ -14,5 +14,6 @@ let package = Package(
         // The drawn dogs.
         .target(name: "DogKit", dependencies: ["WagCore"]),
         .testTarget(name: "WagCoreTests", dependencies: ["WagCore"]),
+        .testTarget(name: "DogKitTests", dependencies: ["DogKit"]),
     ]
 )
