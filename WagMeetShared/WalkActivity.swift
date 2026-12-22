@@ -1,0 +1,29 @@
+import ActivityKit
+import AppIntents
+import WagCore
+
+/// What the lock screen shows during a walk. It can be read by anyone who picks the phone up,
+/// so it has your dog, a time and a number. No park, and nobody's name.
+struct WalkAttributes: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        var starts: Date
+        var ends: Date
+        var watching: Int
+    }
+
+    var name: String
+    var look: DogLook
+}
+
+/// The "We're home" button on the lock screen. Runs inside the app.
+struct EndWalkIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "End walk"
+    static let isDiscoverable = false
+
+    @MainActor static var end: (() async -> Void)?
+
+    func perform() async throws -> some IntentResult {
+        await Self.end?()
+        return .result()
+    }
+}

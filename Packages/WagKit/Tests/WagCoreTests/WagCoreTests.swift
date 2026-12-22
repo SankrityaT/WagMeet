@@ -13,7 +13,12 @@ private actor NosyRelay: Relay {
     var asked: [String] = []
     func put(_ envelope: Data, in box: String, for seconds: Int) { boxes[box] = envelope }
     func fetch(_ wanted: [String]) -> [String: Data] { asked += wanted; return boxes.filter { wanted.contains($0.key) } }
-    func empty(_ gone: [String]) { gone.forEach { boxes[$0] = nil } }
+    func empty(_ gone: [String]) throws {
+        if isDown { throw URLError(.notConnectedToInternet) }
+        gone.forEach { boxes[$0] = nil }
+    }
+    var isDown = false
+    func set(down: Bool) { isDown = down }
 }
 
 private struct Phone {
@@ -22,6 +27,10 @@ private struct Phone {
     init(_ name: String) { wag.isAdult = true; wag.dog = tag(name) }
     var sniff: Sniff { Sniff(tag: wag.dog!, key: key.publicKey.rawRepresentation) }
     func postie(_ relay: NosyRelay) -> Postie { Postie(relay: relay, mine: key) }
+    mutating func send(_ relay: NosyRelay) async throws {
+        wag.willSend(wag.walkBuddies.contains { wag.note(for: $0, now: now) != nil })
+        wag.sent(try await postie(relay).send(wag, now: now))
+    }
     mutating func meet(_ other: Phone, buddy: Bool) {
         if case let .new(id) = wag.meet(other.sniff, at: "Willow Park", on: now) { wag.setWalkBuddy(id, buddy) }
     }
@@ -38,7 +47,7 @@ struct Sharing {
         var luna = Phone("Luna"), bean = Phone("Bean")
         luna.meet(bean, buddy: true); bean.meet(luna, buddy: true)
         luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
-        try await luna.postie(relay).send(luna.wag, now: now)
+        try await luna.send(relay)
         try await bean.collect(relay)
         #expect(bean.wag.atThePark(now.addingTimeInterval(900)).map(\.tag.name) == ["Luna"])
     }
@@ -48,7 +57,7 @@ struct Sharing {
         var luna = Phone("Luna"), bean = Phone("Bean")
         luna.meet(bean, buddy: false); bean.meet(luna, buddy: true)
         luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
-        try await luna.postie(relay).send(luna.wag, now: now)
+        try await luna.send(relay)
         #expect(await relay.boxes.isEmpty)
         try await bean.collect(relay)
         #expect(bean.wag.atThePark(now).isEmpty)
@@ -61,7 +70,7 @@ struct Sharing {
         luna.meet(bean, buddy: true)
         stranger.meet(luna, buddy: true)
         luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
-        try await luna.postie(relay).send(luna.wag, now: now)
+        try await luna.send(relay)
         try await stranger.collect(relay)
         #expect(stranger.wag.atThePark(now.addingTimeInterval(900)).isEmpty)
         #expect(await relay.boxes.count == 1)
@@ -72,7 +81,7 @@ struct Sharing {
         var luna = Phone("Luna"), bean = Phone("Bean"), mochi = Phone("Mochi")
         luna.meet(bean, buddy: true); luna.meet(mochi, buddy: true)
         luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
-        try await luna.postie(relay).send(luna.wag, now: now)
+        try await luna.send(relay)
         let boxes = await relay.boxes
         #expect(boxes.count == 2)
         #expect(Set(boxes.values.map(\.count)) == [Channel.envelopeSize])
@@ -91,11 +100,18 @@ struct Sharing {
         var luna = Phone("Luna"), bean = Phone("Bean")
         luna.meet(bean, buddy: true); bean.meet(luna, buddy: true)
         luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
-        try await luna.postie(relay).send(luna.wag, now: now)
+        try await luna.send(relay)
         let friend = try #require(luna.wag.friends.first)
+        // No signal at the moment of blocking.
+        await relay.set(down: true)
+        luna.wag.owe(luna.postie(relay).boxes(for: friend, now: now), now: now)
         luna.wag.block(friend.id)
-        try await luna.postie(relay).withdraw(from: friend, now: now)
-        try await luna.postie(relay).send(luna.wag, now: now)
+        await #expect(throws: (any Error).self) { try await luna.postie(relay).send(luna.wag, now: now) }
+        #expect(luna.wag.mayStillBeSeen, "says so instead of pretending")
+        await relay.set(down: false)
+        try await luna.send(relay)
+        #expect(!luna.wag.mayStillBeSeen)
+        #expect(await relay.boxes.isEmpty)
         try await bean.collect(relay)
         #expect(bean.wag.atThePark(now).isEmpty)
         let again = luna.wag.meet(bean.sniff, at: nil, on: now)
@@ -110,11 +126,14 @@ struct Sharing {
         for phone in [luna, bean] {
             var copy = phone
             copy.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
-            try await copy.postie(relay).send(copy.wag, now: now)
+            try await copy.send(relay)
         }
         luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
         luna.wag.setQuiet(true)
-        try await luna.postie(relay).send(luna.wag, now: now)
+        luna.wag.willSend(true)
+        #expect(luna.wag.mayStillBeSeen)
+        try await luna.send(relay)
+        #expect(!luna.wag.mayStillBeSeen)
         try await luna.collect(relay); try await bean.collect(relay)
         #expect(luna.wag.audience.isEmpty && luna.wag.atThePark(now.addingTimeInterval(900)).isEmpty)
         #expect(bean.wag.atThePark(now.addingTimeInterval(900)).isEmpty)
@@ -125,9 +144,9 @@ struct Sharing {
         var luna = Phone("Luna"), bean = Phone("Bean")
         luna.meet(bean, buddy: true); bean.meet(luna, buddy: true)
         luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
-        try await luna.postie(relay).send(luna.wag, now: now); try await bean.collect(relay)
+        try await luna.send(relay); try await bean.collect(relay)
         luna.wag.endWalk()
-        try await luna.postie(relay).send(luna.wag, now: now); try await bean.collect(relay)
+        try await luna.send(relay); try await bean.collect(relay)
         #expect(bean.wag.friends.first?.incoming == nil)
     }
 
@@ -145,7 +164,7 @@ struct Sharing {
         let id = try #require(added)
         luna.wag.setWalkBuddy(id, true)
         luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
-        try await luna.postie(relay).send(luna.wag, now: now)
+        try await luna.send(relay)
         #expect(luna.wag.walkBuddies.isEmpty)
         #expect(await relay.boxes.isEmpty)
     }
@@ -155,7 +174,7 @@ struct Sharing {
         var luna = Phone("Luna"), bean = Phone("Bean")
         luna.meet(bean, buddy: true); bean.meet(luna, buddy: true)
         luna.wag.startWalk(.walk(park: "Willow Park", starts: now), now: now)
-        try await luna.postie(relay).send(luna.wag, now: now)
+        try await luna.send(relay)
         for (box, envelope) in await relay.boxes {
             var bad = envelope; bad[40] ^= 1
             await relay.put(bad, in: box, for: 60)

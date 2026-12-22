@@ -34,6 +34,8 @@ The sharing, blocking, quiet, naming, storage and server rules are tested in `Pa
 - It cannot stop someone you made a walk buddy from telling other people.
 - Whoever hosts the server sees internet addresses while passing requests on. Keep log retention as short as the host allows.
 - A photo of a tag can be scanned by someone you never met. They get a dog's name and drawing, no more.
+- With no signal, a walk you already shared can't be taken back until you're online or it runs out. The app says so rather than pretending.
+- The pack and diary are in your iPhone's own backup, so they survive a new phone. The key is not, so friends must be sniffed again.
 - If Apple cannot answer the age question on a device, the app falls back to asking.
 - This is a design, not legal advice. Have a lawyer read the privacy policy and age rules before launch.
 

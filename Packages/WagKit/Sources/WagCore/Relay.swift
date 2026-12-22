@@ -69,28 +69,42 @@ public struct Postie: Sendable {
         self.mine = mine
     }
 
-    /// Put my walk where my walk buddies can find it, and take it back from everyone else.
-    public func send(_ wag: Wag, now: Date) async throws {
-        let today = Channel.day(now)
-        var stale: [String] = []
-        for friend in wag.friends {
-            guard let key = friend.key, let channel = try? Channel(mine: mine, theirs: key) else { continue }
-            if let note = wag.note(for: friend, now: now) {
-                let seconds = Int(min(note.ends.timeIntervalSince(now), 16 * 3600))
-                try await relay.put(channel.seal(note, day: today), in: channel.outbox(day: today), for: max(seconds, 60))
-            } else {
-                stale.append(channel.outbox(day: today))
-            }
-            stale.append(channel.outbox(day: today - 1))
-        }
-        try await relay.empty(stale)
+    public struct Report: Equatable, Sendable {
+        public var left = 0
+        public var emptied: [String] = []
     }
 
-    /// Take back anything left for a dog who is about to leave the pack.
-    public func withdraw(from friend: Friend, now: Date) async throws {
-        guard let key = friend.key else { return }
-        let channel = try Channel(mine: mine, theirs: key), today = Channel.day(now)
-        try await relay.empty([channel.outbox(day: today), channel.outbox(day: today - 1)])
+    /// Every box of mine this dog could still have something in.
+    public func boxes(for friend: Friend, now: Date) -> [String] {
+        guard let key = friend.key, let channel = try? Channel(mine: mine, theirs: key) else { return [] }
+        let today = Channel.day(now)
+        return [channel.outbox(day: today), channel.outbox(day: today - 1)]
+    }
+
+    /// Take back first, then leave: if the connection drops halfway, the mistake is showing too little.
+    public func send(_ wag: Wag, now: Date) async throws -> Report {
+        let today = Channel.day(now)
+        var report = Report(emptied: Array(wag.owed.keys))
+        var letters: [(box: String, envelope: Data, seconds: Int)] = []
+        for friend in wag.friends {
+            guard let key = friend.key, let channel = try? Channel(mine: mine, theirs: key) else { continue }
+            report.emptied.append(channel.outbox(day: today - 1))
+            if let note = wag.note(for: friend, now: now) {
+                let seconds = Int(min(note.ends.timeIntervalSince(now), 16 * 3600))
+                letters.append((channel.outbox(day: today), try channel.seal(note, day: today), max(seconds, 60)))
+            } else {
+                report.emptied.append(channel.outbox(day: today))
+            }
+        }
+        for start in stride(from: 0, to: report.emptied.count, by: 200) {
+            try await relay.empty(Array(report.emptied[start..<min(start + 200, report.emptied.count)]))
+        }
+        for letter in letters {
+            try Task.checkCancellation()
+            try await relay.put(letter.envelope, in: letter.box, for: letter.seconds)
+            report.left += 1
+        }
+        return report
     }
 
     /// Look in the boxes of walk buddies only. An envelope that does not open is treated as empty.
@@ -99,10 +113,13 @@ public struct Postie: Sendable {
         var boxes: [(box: String, friend: UUID, channel: Channel, day: Int)] = []
         for friend in wag.audience {
             guard let key = friend.key, let channel = try? Channel(mine: mine, theirs: key) else { continue }
-            // Yesterday too, for a walk that crosses midnight.
-            for day in [today, today - 1] { boxes.append((channel.inbox(day: day), friend.id, channel, day)) }
+            // Yesterday for a walk that crosses midnight, tomorrow for a clock that runs fast.
+            for day in [today + 1, today, today - 1] { boxes.append((channel.inbox(day: day), friend.id, channel, day)) }
         }
-        let found = try await relay.fetch(boxes.map(\.box))
+        var found: [String: Data] = [:]
+        for start in stride(from: 0, to: boxes.count, by: 200) {
+            found.merge(try await relay.fetch(boxes[start..<min(start + 200, boxes.count)].map(\.box))) { a, _ in a }
+        }
         var notes: [UUID: WalkNote] = [:]
         for item in boxes where notes[item.friend] == nil {
             guard let envelope = found[item.box] else { continue }

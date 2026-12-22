@@ -37,6 +37,7 @@ struct RootView: View {
             }
         }
         .tint(Tone.ink)
+        .onAppear { model.cameForward() }
         .onChange(of: phase) { if phase == .active { model.cameForward() } }
         .task(id: phase) { if phase == .active { await model.keepUp() } }
         .alert("New phone, new nose", isPresented: $model.needsNewSniffs) {

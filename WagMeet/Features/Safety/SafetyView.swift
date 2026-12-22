@@ -55,7 +55,7 @@ struct SafetyView: View {
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Delete everything?", isPresented: $isErasing, titleVisibility: .visible) {
             Button("Delete everything", role: .destructive) { Task { await model.eraseEverything() } }
-        } message: { Text("\(model.dogName), the pack and the diary go for good, along with anything still waiting for friends. This can't be undone.") }
+        } message: { Text("\(model.dogName), the pack and the diary go for good, and anything waiting for friends is taken back, or runs out within hours if you have no signal. This can't be undone.") }
     }
 
     private var headline: String {

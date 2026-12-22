@@ -77,6 +77,7 @@ final class AppModel {
         let result = edit(&wag)
         guard wag != before else { return result }
         save()
+        showCard()
         if before.myWalk != wag.myWalk || before.isQuiet != wag.isQuiet || before.audience.map(\.id) != wag.audience.map(\.id) { refresh() }
         return result
     }
@@ -86,13 +87,19 @@ final class AppModel {
         do { try vault.save(wag) } catch { sharing = sharing == .notSetUp ? .notSetUp : .trouble }
     }
 
+    private func showCard() {
+        guard vault != nil else { return }
+        WalkCardKeeper.update(wag)
+    }
+
     func remove(_ friend: Friend, blocking: Bool) {
-        // Take back anything waiting for them before their key is forgotten.
-        if let postie {
-            let time = now
-            Task { try? await postie.withdraw(from: friend, now: time) }
+        // Their key is about to be forgotten, so write down which boxes to empty first.
+        let boxes = postie?.boxes(for: friend, now: now) ?? []
+        change {
+            $0.owe(boxes, now: now)
+            blocking ? $0.block(friend.id) : $0.forget(friend.id)
         }
-        change { blocking ? $0.block(friend.id) : $0.forget(friend.id) }
+        refresh()
     }
 
     func say(_ hello: WalkNote.Hello, to friend: Friend) {
@@ -104,11 +111,14 @@ final class AppModel {
     func eraseEverything() async {
         sync?.cancel()
         if let postie {
-            for friend in wag.friends { try? await postie.withdraw(from: friend, now: now) }
+            var leaving = wag
+            leaving.setQuiet(true)
+            _ = try? await postie.send(leaving, now: now)
         }
         try? vault?.erase()
         Identity.erase()
         wag = Wag()
+        WalkCardKeeper.end()
         load()
     }
 
@@ -116,8 +126,16 @@ final class AppModel {
 
     func cameForward() {
         if isLocked { load() }
+        EndWalkIntent.end = { [weak self] in await self?.endFromLockScreen() }
         tick(.now)
+        if !isLocked { showCard() }
         refresh()
+    }
+
+    /// From the lock screen there may only be a few seconds, so wait for friends to be told.
+    private func endFromLockScreen() async {
+        change { $0.endWalk() }
+        await sync?.value
     }
 
     func tick(_ time: Date) {
@@ -133,7 +151,10 @@ final class AppModel {
         sync?.cancel()
         sync = Task {
             do {
-                try await postie.send(wag, now: now)
+                change { wag in wag.willSend(wag.walkBuddies.contains { wag.note(for: $0, now: now) != nil }) }
+                let report = try await postie.send(wag, now: now)
+                guard !Task.isCancelled else { return }
+                wag.sent(report)
                 let audience = wag.audience
                 let notes = try await postie.collect(wag, now: now)
                 guard !Task.isCancelled else { return }

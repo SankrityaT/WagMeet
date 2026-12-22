@@ -35,6 +35,11 @@ public struct Wag: Codable, Hashable, Sendable {
     public private(set) var walks: [Walk] = []
     public private(set) var blocked: Set<Data> = []
     public private(set) var myWalk: WalkNote?
+    /// Boxes that should be empty but might not be yet, with when they run out by themselves.
+    /// Kept here so that blocking someone with no signal still takes the walk back later.
+    public private(set) var owed: [String: Date] = [:]
+    /// True from the moment something is left for a friend until we know it has been taken back.
+    public private(set) var isOut = false
     private var hellos: [UUID: WalkNote] = [:]
     private var myKey: Data?
 
@@ -152,10 +157,25 @@ public struct Wag: Codable, Hashable, Sendable {
     public mutating func expire(_ now: Date) {
         if let walk = myWalk, !walk.isLive(now) { myWalk = nil }
         hellos = hellos.filter { $0.value.isLive(now) }
+        owed = owed.filter { $0.value > now }
         for index in friends.indices where friends[index].incoming?.isLive(now) == false { friends[index].incoming = nil }
     }
 
     // MARK: Sharing
+
+    public mutating func owe(_ boxes: [String], now: Date) {
+        for box in boxes { owed[box] = now.addingTimeInterval(16 * 3600) }
+    }
+
+    public mutating func willSend(_ anything: Bool) { if anything { isOut = true } }
+
+    public mutating func sent(_ report: Postie.Report) {
+        for box in report.emptied { owed[box] = nil }
+        isOut = report.left > 0
+    }
+
+    /// You have asked not to be seen, but something may still be out there because the last try failed.
+    public var mayStillBeSeen: Bool { !owed.isEmpty || (isOut && (isQuiet || myWalk == nil)) }
 
     /// What should be sitting in this friend's box. Nil means the box should be empty.
     public func note(for friend: Friend, now: Date) -> WalkNote? {
