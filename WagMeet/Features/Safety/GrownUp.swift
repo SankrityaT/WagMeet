@@ -1,4 +1,4 @@
-import DeclaredAgeRange
+@preconcurrency import DeclaredAgeRange
 import DogKit
 import SwiftUI
 
@@ -44,8 +44,10 @@ struct GrownUpGate: View {
 
     private func ask() async {
         state = .asking
+        // Apple's action isn't marked Sendable yet. It is only ever used here, once at a time.
+        nonisolated(unsafe) let request = requestAgeRange
         do {
-            switch try await requestAgeRange(ageGates: 18) {
+            switch try await request(ageGates: 18) {
             case let .sharing(range): (range.lowerBound ?? 0) >= 18 ? pass() : (state = .notYet)
             // Not answering is not a yes.
             case .declinedSharing: state = .notYet

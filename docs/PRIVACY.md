@@ -1,0 +1,46 @@
+# How WagMeet keeps people safe
+
+The rule behind every decision: **the safest thing to do with somebody's information is never to have it.**
+
+## What other people can learn about you
+
+| Who | What they can see |
+|---|---|
+| A stranger | Nothing. There is no search, no nearby list, no map, no public profile. |
+| Someone who photographs your tag | A dog's name, drawing and likes. Not your walks: you would have to sniff them back and switch them on. |
+| A dog you sniffed | The same tag. Walks are off until you turn them on for that dog. |
+| A walk buddy | That you are going, what you call the park, and the time to the nearest quarter hour. Gone when the walk ends, four hours at most. |
+| Us, the server | Sealed envelopes of identical size at addresses that change daily, plus the internet address and time of the request. Not the dog, the park, or who it is for. |
+
+## Promises, and where the code keeps them
+
+| Promise | Kept by |
+|---|---|
+| No location | The app has no location permission text and never imports CoreLocation. |
+| No strangers | A friend with a key can only be made from a scanned tag (`Wag.meet`). |
+| Nobody watches unseen | Quiet hides both ways (`Wag.setQuiet`), and sharing is chosen dog by dog. |
+| No abuse by message | There is no text field between people. Hellos are a fixed list (`WalkNote.Hello`). |
+| Names are checked twice | When typed and again when received (`NameFilter`, `DogTag.cleaned`). |
+| Remembered dogs stay put | A dog without a key is skipped by everything that sends (`Postie.send`). |
+| The server cannot read walks | Curve25519 and ChaCha20-Poly1305, keys made on the phones (`Channel`). |
+| No history | One envelope per box, replaced each time and deleted (`supabase/migrations`). The diary keeps the day, not the time, on this phone only. |
+| Adults only for meeting | Apple's Declared Age Range. We keep yes or no, never an age. Declining counts as no. |
+| Leaving is easy | Forget, block, or delete everything, which also empties waiting envelopes. |
+
+The sharing, blocking, quiet, naming, storage and server rules are tested in `Packages/WagKit/Tests` and `supabase/tests`.
+
+## What this does not do
+
+- It cannot stop someone you made a walk buddy from telling other people.
+- Whoever hosts the server sees internet addresses while passing requests on. Keep log retention as short as the host allows.
+- A photo of a tag can be scanned by someone you never met. They get a dog's name and drawing, no more.
+- If Apple cannot answer the age question on a device, the app falls back to asking.
+- This is a design, not legal advice. Have a lawyer read the privacy policy and age rules before launch.
+
+## Before launch
+
+- [ ] Privacy policy page and a contact email that somebody reads (`WAG_CONTACT_EMAIL`)
+- [ ] App Store age rating set to 18+
+- [ ] App privacy answers, matching `PrivacyInfo.xcprivacy`
+- [ ] Texas and similar age laws: check what applies to an 18+ app
+- [ ] Two real iPhones: scanning, pairing, walks, blocking
