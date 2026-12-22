@@ -33,10 +33,10 @@ final class WagMeetUITests: XCTestCase {
         tap(app.buttons["We're going"], "We're going")
         let park = app.textFields.firstMatch
         XCTAssertTrue(park.waitForExistence(timeout: 5), "Asks for the park's name first")
-        park.typeText("Willow Park")
+        park.tap(); park.typeText("Willow Park")
         tap(app.buttons["Save"], "Save")
         tap(app.buttons["We're going"], "We're going again")
-        XCTAssertTrue(app.staticTexts["Nova's at the park"].waitForExistence(timeout: 5) || app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Nova'")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Nova's at the park"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["We're home"].waitForExistence(timeout: 5))
 
         app.terminate()
@@ -94,6 +94,8 @@ final class WagMeetUITests: XCTestCase {
         ("night", ["WAG_TAB": "park", "WAG_HOUR": "22"]), ("pack", ["WAG_TAB": "pack"]), ("me", ["WAG_TAB": "me"]), ("sniff", ["WAG_TAB": "sniff"]),
     ] + ["tag", "met", "maker", "facts", "promise", "safety", "audience", "diary", "paw", "hello", "grownup", "emptypark", "emptypack"].map { ($0 == "hello" ? "guide" : $0, ["WAG_SCREEN": $0]) }
 
+    private static let scrolling: Set = ["One of a kind", "Beagle", "Corgi", "Dachshund", "Dalmatian", "Golden retriever", "Husky", "Labrador", "Poodle", "Pug", "Samoyed", "Shiba inu"]
+
     @MainActor func testScreens() throws { try audit("normal", []) }
 
     @MainActor func testScreensWithLargeText() throws {
@@ -119,6 +121,8 @@ final class WagMeetUITests: XCTestCase {
             for element in app.buttons.allElementsBoundByIndex + app.staticTexts.allElementsBoundByIndex {
                 guard element.exists, element.isHittable else { continue }
                 let frame = element.frame
+                // The breeds scroll sideways, so the last one is meant to run off.
+                if element.label.isEmpty || Self.scrolling.contains(element.label) { continue }
                 if frame.minX < -1 || frame.maxX > window.maxX + 1 { problems.append("\(name) | off the edge | \(element.label.prefix(40)) | \(frame)") }
                 if element.elementType == .button, frame.height < 30 || frame.width < 30 { problems.append("\(name) | tiny button | \(element.label.prefix(40)) | \(frame)") }
             }

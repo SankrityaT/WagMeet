@@ -194,6 +194,14 @@ struct Clock {
         #expect(wag.myWalk == nil)
     }
 
+    @Test func leavingNowHasAlwaysLeft() {
+        for minute in 0..<60 {
+            let time = now.addingTimeInterval(Double(minute) * 60 + 7)
+            let note = WalkNote.walk(park: "Willow Park", starts: time, leavingNow: true)
+            #expect(note.hasStarted(time) && note.ends.timeIntervalSince(time) > 74 * 60)
+        }
+    }
+
     @Test func aNoteCannotOverstay() throws {
         let a = Curve25519.KeyAgreement.PrivateKey(), b = Curve25519.KeyAgreement.PrivateKey()
         let ab = try Channel(mine: a, theirs: b.publicKey.rawRepresentation), ba = try Channel(mine: b, theirs: a.publicKey.rawRepresentation)

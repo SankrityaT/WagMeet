@@ -25,7 +25,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build-for-testing 2>&1 | grep -E 'error:|warning:|BUILD|note: ' | sort -u | head -150
+            -derivedDataPath build CODE_SIGN_IDENTITY=- build-for-testing 2>&1 | grep -E 'error:|warning:|BUILD|note: ' | sort -u | head -150
       - name: Use it on iPhone, small iPhone and iPad
         if: always() && steps.build.outcome == 'success'
         run: |
@@ -37,7 +37,7 @@ jobs:
             echo "=== $type $(date +%T)"; xcrun simctl bootstatus "$D" -b >/dev/null </dev/null; echo "booted $(date +%T)"
             only=(); for t in $tests; do only+=("-only-testing:WagMeetUITests/WagMeetUITests/$t"); done
             xcodebuild -project WagMeet.xcodeproj -scheme WagMeet -destination "id=$D" -derivedDataPath build -parallel-testing-enabled NO \
-              CODE_SIGNING_ALLOWED=NO "${only[@]}" test-without-building </dev/null > "log.txt" 2>&1 || failed=1
+              CODE_SIGN_IDENTITY=- "${only[@]}" test-without-building </dev/null > "log.txt" 2>&1 || failed=1
             grep -E 'AUDIT|error:|Test Case.*(passed|failed)|\*\* TEST' log.txt || tail -40 log.txt
             xcrun simctl shutdown "$D"
           done <<'PLAN'

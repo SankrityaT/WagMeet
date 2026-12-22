@@ -18,6 +18,32 @@ struct WagMeetApp: App {
     }
 }
 
+/// The phone won't hand over the pack yet. Usually it is still unlocking and this is gone in a blink.
+private struct LockedView: View {
+    @Environment(AppModel.self) private var model
+    @State private var isSlow = false
+
+    var body: some View {
+        VStack(spacing: 16) {
+            DogView(Breed.named("beagle").look).frame(maxWidth: 200)
+            Text("Can't open your pack yet").font(.wagHeading)
+            Text("Everything's still here. Unlock your iPhone and try again.").font(.wagBody).foregroundStyle(Tone.soft)
+            Button("Try again") { model.cameForward() }.buttonStyle(.pill(.ink))
+        }
+        .multilineTextAlignment(.center)
+        .foregroundStyle(Tone.ink)
+        .padding(24)
+        .readable(420)
+        .opacity(isSlow ? 1 : 0)
+        .frame(maxHeight: .infinity)
+        .background(Tone.paper)
+        .task {
+            try? await Task.sleep(for: .seconds(1))
+            withAnimation { isSlow = true }
+        }
+    }
+}
+
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var phase
@@ -29,7 +55,7 @@ struct RootView: View {
         @Bindable var model = model
         Group {
             if model.isLocked {
-                Tone.paper.ignoresSafeArea()
+                LockedView()
             } else if model.wag.dog == nil {
                 OnboardingView().transition(.opacity)
             } else {

@@ -16,9 +16,11 @@ public struct WalkNote: Codable, Hashable, Sendable {
     public static let longest: TimeInterval = 4 * 3600
     static let step: TimeInterval = 15 * 60
 
-    /// Times are rounded to a quarter hour. "Around 6" is all a friend needs.
-    public static func walk(park: String, starts: Date, lasting: TimeInterval = 90 * 60) -> WalkNote {
-        let start = Date(timeIntervalSince1970: (starts.timeIntervalSince1970 / step).rounded() * step)
+    /// Times are rounded to a quarter hour. "Around 6" is all a friend needs. Leaving now rounds
+    /// back, never forward, or the app would say you haven't left yet.
+    public static func walk(park: String, starts: Date, leavingNow: Bool = false, lasting: TimeInterval = 90 * 60) -> WalkNote {
+        let quarters = starts.timeIntervalSince1970 / step
+        let start = Date(timeIntervalSince1970: quarters.rounded(leavingNow ? .down : .toNearestOrAwayFromZero) * step)
         return WalkNote(park: NameFilter.tidy(park), starts: start, ends: start.addingTimeInterval(min(lasting, longest)), hello: nil)
     }
 

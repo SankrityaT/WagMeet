@@ -130,7 +130,8 @@ struct ParkView: View {
         Button("We're going") {
             guard let park = wag.park else { sheet = .park; return }
             Haptics.shared.jingle()
-            model.change { $0.startWalk(.walk(park: park, starts: model.now.addingTimeInterval(Double(delay.rawValue) * 60)), now: model.now) }
+            model.change { $0.startWalk(.walk(park: park, starts: model.now.addingTimeInterval(Double(delay.rawValue) * 60), leavingNow: delay == .now), now: model.now) }
+            delay = .now
         }
         .buttonStyle(.pill)
         .frame(minWidth: 150)
