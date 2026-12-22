@@ -6,7 +6,6 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 ID=com.SankrityaT.WagMeet; APP=build/Build/Products/Debug-iphonesimulator/WagMeet.app; OUT=AppStore/Screenshots/app
 [ -n "${SKIP_BUILD:-}" ] || tools/build.sh; [ -d "$APP" ] || { echo "error: The app didn't build"; exit 1; }
-RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;print([r for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1]['identifier'])")
 bad=0
 
 shot() { # name, KEY=value...
@@ -29,7 +28,7 @@ shot() { # name, KEY=value...
 
 begin() { # iphone or ipad, simulator
   KIND=$1; mkdir -p "$OUT/$KIND"
-  D=$(xcrun simctl create "wag-store-$KIND" "$2" "$RUNTIME") || { echo "error: No $2 on this Mac"; exit 1; }
+  D=$(tools/simulator.sh "$2") || { echo "error: No $2 on this Mac"; exit 1; }
   xcrun simctl bootstatus "$D" -b >/dev/null; xcrun simctl install "$D" "$APP" || exit 1
   # An iPad also shows the date, so it has to match.
   local when; when=$(python3 -c "from datetime import datetime as d; print(d(d.now().year, 6, 27, 9, 41).astimezone().isoformat())")

@@ -5,7 +5,6 @@ set -uo pipefail
 APP=$1; OUT=$2; ID=com.SankrityaT.WagMeet; mkdir -p "$OUT"
 ALL=("pro:iPhone 17 Pro" "se:iPhone SE (3rd generation)" "ipad:iPad Pro 13-inch (M5)")
 DEVICES=("${ALL[@]}"); [ -n "${ONLY:-}" ] && DEVICES=("${ALL[$ONLY]}")
-RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;print([r for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1]['identifier'])")
 
 shot() { # device name, key=value...
   local device=$1 name=$2; shift 2
@@ -18,7 +17,7 @@ shot() { # device name, key=value...
 
 for pair in "${DEVICES[@]}"; do
   short=${pair%%:*}; type=${pair#*:}
-  D=$(xcrun simctl create "wag-$short" "$type" "$RUNTIME") || { echo "no $type"; continue; }
+  D=$(tools/simulator.sh "$type") || { echo "no $type"; continue; }
   xcrun simctl bootstatus "$D" -b >/dev/null; xcrun simctl install "$D" "$APP" || exit 1
   xcrun simctl status_bar "$D" override --time 9:41 --batteryState charged --batteryLevel 100 >/dev/null 2>&1
   echo "$(date +%T) $short ready"; WAIT=6 shot "$D" "$short-01-hello" WAG_DEMO=new
