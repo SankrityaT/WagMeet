@@ -8,7 +8,6 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 # In a commit message, "[quick]" stops after the build, "[photos]" also photographs every screen, and "[store]" makes the App Store pictures.
-# Arm Macs are often all taken, so most of this runs on Intel ones.
 jobs:
   app:
     name: ${{ matrix.name }}
@@ -18,20 +17,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Core and journeys, mac: macos-26-intel }
-          - { name: Everything lines up, mac: macos-26-intel }
-          - { name: Every screen, mac: macos-26-intel }
-          - { name: Small phone and large text, mac: macos-26-intel }
-          - { name: iPad on its side, mac: macos-26-intel }
-          # The newest Xcode, and the phone that folds.
-          - { name: Xcode 27 and iPhone Duo, mac: xcode-27 }
+          # The newest Xcode and iOS, on fast Macs.
+          - { name: Journeys, mac: xcode-27 }
+          - { name: Every screen, mac: xcode-27 }
+          - { name: Small phone and large text, mac: xcode-27 }
+          - { name: iPad on its side, mac: xcode-27 }
+          - { name: iPhone Duo, mac: xcode-27 }
+          # The oldest iOS it runs on. These Macs are slow.
+          - { name: Core and iOS 26, mac: macos-26-intel }
           - { name: What Apple gets, mac: macos-26-intel }
     if: ${{ !cancelled() }}
     steps:
       - uses: actions/checkout@v4
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
       - name: Test the core
-        if: matrix.name == 'Core and journeys'
+        if: startsWith(matrix.name, 'Core')
         run: |
           set -o pipefail
           swift test --package-path Packages/WagKit 2>&1 | grep -vE '^\[[0-9]+/[0-9]+\]' | tail -120
@@ -47,15 +47,13 @@ jobs:
         env:
           NAME: ${{ matrix.name }}
         run: |
+          JOURNEYS="testFirstRunThenAWalkThenComingBack testAGoodWalkBringsSomethingHome testBlockingRemovesADog testReportingAsksWhyAndBlocks testForgettingCanBeUndone testLinksOpenTheRightTab testGoingQuietHidesEveryone testUnderAgeCannotSniff testSettingsOpenFromTheDogsPage testShotsGoOnTheTagAndComeOff testNothingClaimsToBeSentWithoutAServer"
           case "$NAME" in
-            Core*) tools/use.sh "iPhone 17 Pro" testFirstRunThenAWalkThenComingBack testAGoodWalkBringsSomethingHome testBlockingRemovesADog testReportingAsksWhyAndBlocks testForgettingCanBeUndone testLinksOpenTheRightTab \
-                     testGoingQuietHidesEveryone testUnderAgeCannotSniff testSettingsOpenFromTheDogsPage testShotsGoOnTheTagAndComeOff testNothingClaimsToBeSentWithoutAServer ;;
-            Everything*) tools/use.sh "iPhone 17 Pro" testEveryScreenLinesUp ;;
+            Journeys|Core*) tools/use.sh "iPhone 17 Pro" $JOURNEYS testEveryScreenLinesUp ;;
             "Every screen") tools/use.sh "iPhone 17 Pro" testScreens ;;
             Small*) tools/use.sh "iPhone SE (3rd generation)" testScreensWithLargeText ;;
             iPad*) tools/use.sh "iPad Pro 13-inch (M5)" testEveryScreenLinesUp testScreensSideways ;;
-            Xcode*) xcrun simctl list devicetypes | grep -E 'iPhone (1[78]|Air|Duo)|iPad Pro'
-                    if xcrun simctl list devicetypes | grep -q 'iPhone Duo'; then tools/use.sh "iPhone Duo" testEveryScreenLinesUp testScreens; else echo "No iPhone Duo on this Mac"; fi ;;
+            *Duo) if xcrun simctl list devicetypes | grep -q 'iPhone Duo'; then tools/use.sh "iPhone Duo" testEveryScreenLinesUp testScreens; else echo "No iPhone Duo on this Mac"; fi ;;
           esac
       - name: Photograph every screen
         if: "!cancelled() && steps.build.outcome == 'success' && startsWith(matrix.name, 'Core') && contains(github.event.head_commit.message, '[photos]')"
