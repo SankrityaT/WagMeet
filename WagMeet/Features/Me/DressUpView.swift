@@ -76,9 +76,8 @@ struct DressUpView: View {
             .contentShape(.rect)
         }
         .buttonStyle(.press)
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel(isEarned ? wear.name : "\(wear.name), locked. \(wear.terms(model.wag.progress(wear)))")
-        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

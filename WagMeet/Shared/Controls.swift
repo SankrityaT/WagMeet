@@ -318,6 +318,7 @@ struct Slip: Identifiable {
 struct SlipBar: View {
     @Binding var slip: Slip?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dogsHoldStill) private var holdStill
 
     var body: some View {
         ZStack {
@@ -347,7 +348,8 @@ struct SlipBar: View {
                 .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 .task(id: slip.id) {
                     AccessibilityNotification.Announcement(slip.words).post()
-                    try? await Task.sleep(for: .seconds(5))
+                    // Long enough to notice a slip, and longer still for anyone having it read out.
+                    try? await Task.sleep(for: .seconds(holdStill ? 60 : UIAccessibility.isVoiceOverRunning ? 20 : 7))
                     guard !Task.isCancelled else { return }
                     self.slip = nil
                 }

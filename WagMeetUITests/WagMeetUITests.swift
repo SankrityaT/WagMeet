@@ -22,6 +22,16 @@ final class WagMeetUITests: XCTestCase {
         element.tap()
     }
 
+    /// Turns a switch on or off. Tries again if it was still sliding into place.
+    @MainActor private func flip(_ toggle: XCUIElement, to value: String, file: StaticString = #filePath, line: UInt = #line) {
+        guard toggle.waitForExistence(timeout: 8) else { return XCTFail("Can't find the switch", file: file, line: line) }
+        for _ in 0..<3 where toggle.value as? String != value {
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: toggle)], timeout: 5)
+        }
+        XCTAssertEqual(toggle.value as? String, value, "The switch did not move", file: file, line: line)
+    }
+
     @MainActor private func tab(_ name: String, in app: XCUIApplication) {
         tap(app.tabBars.buttons[name].exists ? app.tabBars.buttons[name] : app.buttons[name].firstMatch, name)
     }
@@ -133,7 +143,7 @@ final class WagMeetUITests: XCTestCase {
     }
 
     @MainActor func testForgettingCanBeUndone() {
-        let app = open(["WAG_DEMO": "pack", "WAG_TAB": "pack"])
+        let app = open(["WAG_DEMO": "pack", "WAG_TAB": "pack", "WAG_STILL": "1"])
         tap(app.buttons["Bean, walk buddy"], "Bean")
         tap(app.buttons["More"], "More")
         tap(app.buttons["Forget"], "Forget")
@@ -147,9 +157,7 @@ final class WagMeetUITests: XCTestCase {
         let who = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Seen by'")).firstMatch
         XCTAssertTrue(who.label.contains("Biscuit"), who.label)
         tap(who, "Who can see")
-        let quiet = starting("Go quiet", in: app.switches)
-        XCTAssertTrue(quiet.waitForExistence(timeout: 5), "Go quiet")
-        quiet.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        flip(starting("Go quiet", in: app.switches), to: "1")
         tap(app.buttons["Close"], "Close")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Nobody sees'")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Mochi is here"].exists)
