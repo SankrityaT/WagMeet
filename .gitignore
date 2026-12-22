@@ -5,4 +5,8 @@ DerivedData/
 *.xcresult
 node_modules/
 Config/Secrets.xcconfig
+build/
+build-release/
+AppStore/Screenshots/app/
+AppStore/Screenshots/ready/
 GoogleService-Info.plist

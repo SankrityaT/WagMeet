@@ -8,7 +8,7 @@ WagMeet is made by [YOUR NAME OR COMPANY], [ADDRESS]. Questions: [EMAIL].
 
 ## The short version
 
-Your dog, your pack, your walks and your finds stay on your iPhone. We never ask where you are. You don't need an
+Your dog, your pack, your walks and your finds stay on your iPhone. We never use your phone's location. You don't need an
 account. If you choose to share walks with a friend, your phone seals them so that only that friend's phone can
 open them.
 
@@ -39,12 +39,13 @@ key that changes every day, use it only to limit abuse, and delete it within abo
 
 ## What we never do
 
-No location. No photos of you. No advertising, analytics or tracking. No selling or sharing of data. No contact list.
+No reading your phone's location. No photos of you. No advertising, analytics or tracking. No selling or sharing of data. No contact list.
 
 ## Permissions
 
 - **Camera**, only to scan another dog's tag. Nothing is recorded or saved.
 - **Notifications**, only for reminders you set. Your phone creates them itself.
+- **Adding to Photos**, only when you tap Save Image on a card you made. We can't see your photos.
 - **Age range**, asked of Apple once, before you can meet anyone. We keep yes or no.
 
 ## Your choices

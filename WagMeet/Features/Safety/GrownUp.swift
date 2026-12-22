@@ -9,6 +9,7 @@ struct GrownUpGate: View {
     @Environment(AppModel.self) private var model
     @Environment(\.requestAgeRange) private var requestAgeRange
     @State private var state = Step.ask
+    @State private var isReading = false
 
     private enum Step { case ask, asking, cannotTell, notYet }
 
@@ -22,13 +23,18 @@ struct GrownUpGate: View {
             Headline(title: state == .notYet ? "Not just yet" : "Sniffing is for grown-ups", words: words)
             switch state {
             case .ask, .asking:
-                Button("Continue") { Task { await ask() } }.buttonStyle(.pill).disabled(state == .asking)
+                Rows {
+                    Button { isReading = true } label: { LinkRow(icon: "list.bullet", title: "Park rules", detail: "Be kind, keep names clean, and no means no. Abuse isn't tolerated.") }.buttonStyle(.row)
+                    if let policy = Support.policy { Link(destination: policy) { LinkRow(icon: "hand.raised.fill", title: "Privacy policy") }.buttonStyle(.row) }
+                }
+                Button("Agree and continue") { Task { await ask() } }.buttonStyle(.pill).disabled(state == .asking)
             case .cannotTell:
                 Button("I'm 18 or older", action: pass).buttonStyle(.pill)
                 Button("I'm not") { state = .notYet }.buttonStyle(.pill(.quiet))
             case .notYet: EmptyView()
             }
         }
+        .sheet(isPresented: $isReading) { RulesSheet() }
     }
 
     private var words: String {
@@ -60,6 +66,11 @@ struct GrownUpGate: View {
         Haptics.shared.jingle()
         passed()
     }
+}
+
+private struct RulesSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View { RulesView().closable { dismiss() } }
 }
 
 struct GrownUpSheet: View {

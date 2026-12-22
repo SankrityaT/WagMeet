@@ -10,7 +10,7 @@ You know every dog at the park. WagMeet remembers them, and shows your friends w
 - **Outside the app**: three widgets, and a lock screen card while you're out.
 - **For the walk**: a hot pavement check, a guide to first hellos, and a yellow ribbon for dogs who need space.
 
-No location, no strangers, no photos, no typing to each other. How that works: [docs/PRIVACY.md](docs/PRIVACY.md).
+It never reads your phone's location. No strangers, no photos, no typing to each other. How that works: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Run it
 
@@ -27,8 +27,10 @@ To share walks between phones, apply `supabase/migrations` to a Supabase project
 | `WagMeet` | The app. `Core/Theme.swift` and `Shared/Frames.swift` hold the one system every screen is built from. |
 | `WagMeetShared`, `WagMeetWidgets` | The park scenery, the widgets and the lock screen card. |
 | `supabase` | The server: three functions that pass sealed envelopes. |
-| `AppStore` | Drafts of the listing and privacy policy, and what is left before launch. |
+| `AppStore` | The listing, App Review guideline by guideline, the privacy policy draft, and what is left before launch. |
 | `tools/screens.sh` | Photographs every screen on several simulators. |
+| `tools/store.sh` | Makes every App Store picture from photographs of the real app. |
+| `tools/store_check.sh` | Builds the copy Apple would get and checks it for what gets apps sent back. |
 
 ```sh
 swift test --package-path Packages/WagKit

@@ -1,10 +1,12 @@
 import DogKit
+import StoreKit
 import SwiftUI
 
 /// Home. Your dog, the park, and one button.
 struct ParkView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.requestReview) private var requestReview
     @State private var picked: Friend.ID?
     @State private var delay = Delay.now
     @State private var sheet: Sheet?
@@ -52,7 +54,13 @@ struct ParkView: View {
             case .paws: PawCheckView().closable { self.sheet = nil }
             }
         }
-        .fullScreenCover(item: $brought) { BroughtView(find: $0) }
+        .fullScreenCover(item: $brought, onDismiss: askToRate) { BroughtView(find: $0) }
+    }
+
+    /// Apple's own question, asked once, after a handful of walks.
+    private func askToRate() {
+        guard !model.isDemo, model.change({ $0.askToRate() }) else { return }
+        requestReview()
     }
 
     // MARK: What your dog is up to
@@ -190,7 +198,7 @@ struct Columns<First: View, Second: View>: View {
     var body: some View {
         let layout = width > 640 ? AnyLayout(HStackLayout(alignment: .top, spacing: Space.page)) : AnyLayout(VStackLayout(alignment: .leading, spacing: Space.l))
         layout {
-            VStack(alignment: .leading, spacing: Space.l) { first }.frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: Space.l) { first }.frame(maxWidth: .infinity).environment(\.isBesideWords, width > 640)
             VStack(alignment: .leading, spacing: Space.l) { second }.frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity)

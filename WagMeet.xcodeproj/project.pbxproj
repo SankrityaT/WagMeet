@@ -151,6 +151,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A10000000000000000000011 /* Build configuration list for PBXNativeTarget "WagMeet" */;
 			buildPhases = (
+				A10000000000000000000020 /* Ready for the App Store */,
 				A1000000000000000000000A /* Sources */,
 				A1000000000000000000000B /* Frameworks */,
 				A1000000000000000000000C /* Resources */,
@@ -289,6 +290,24 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		A10000000000000000000020 /* Ready for the App Store */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Ready for the App Store";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Stops an archive Apple would send back, and says why. Ordinary builds are never stopped.\nif [ \"$ACTION\" != install ] || [ \"$WAG_SKIP_CHECKS\" = YES ]; then exit 0; fi\nmissing=0\nneed() { if [ -z \"$2\" ]; then echo \"error: $1 Add it to Config/Secrets.xcconfig.\"; missing=1; fi; }\nneed \"No WAG_CONTACT_EMAIL, so nobody can get help or report anyone (App Review 1.2 and 1.5).\" \"$WAG_CONTACT_EMAIL\"\nneed \"No WAG_PRIVACY_PAGE, and the app has to link to its privacy policy (App Review 5.1.1).\" \"$WAG_PRIVACY_PAGE\"\nneed \"No WAG_RELAY_HOST, so walk buddies can't share anything (App Review 2.1).\" \"$WAG_RELAY_HOST\"\nneed \"No WAG_RELAY_KEY, so walk buddies can't share anything (App Review 2.1).\" \"$WAG_RELAY_KEY\"\nexit $missing\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		A1000000000000000000000A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -395,7 +414,6 @@
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -430,7 +448,6 @@
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (

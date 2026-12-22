@@ -11,6 +11,9 @@ struct TagView: View {
     @State private var question: Question?
     @State private var isAsking = false
     @State private var isNaming = false
+    @State private var isReporting = false
+    /// Set by the report, and done once it's out of the way.
+    @State private var isBlocking = false
     @State private var said: WalkNote.Hello?
 
     private var friend: Friend? { model.wag.friends.first { $0.id == id } }
@@ -37,13 +40,14 @@ struct TagView: View {
         .asks($question)
         .sheet(isPresented: $isAsking) { GrownUpSheet() }
         .sheet(isPresented: $isNaming) { if let friend { HumanSheet(friend: friend) } }
+        .sheet(isPresented: $isReporting) { if isBlocking { remove(blocking: true) } } content: { if let friend { ReportSheet(friend: friend) { isBlocking = $0 } } }
     }
 
     private var menu: some View {
         Menu("More", systemImage: "ellipsis") {
             if let friend {
                 if friend.hasSniffed {
-                    if let mail = Support.report(friend) { Link(destination: mail) { Label("Report a problem", systemImage: "flag") } }
+                    Button("Report", systemImage: "flag") { isReporting = true }
                     Button("Block", systemImage: "hand.raised", role: .destructive) {
                         question = Question(title: "Block \(friend.tag.name)?", words: "They leave your pack, can't see your walks, and can't be sniffed back in. They aren't told.", yes: "Block \(friend.tag.name)", no: "Never mind") { remove(blocking: true) }
                     }

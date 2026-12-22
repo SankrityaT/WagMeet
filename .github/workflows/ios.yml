@@ -7,7 +7,7 @@ permissions:
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
-# In a commit message, "[quick]" stops after the build, and "[photos]" also photographs every screen.
+# In a commit message, "[quick]" stops after the build, "[photos]" also photographs every screen, and "[store]" makes the App Store pictures.
 # Arm Macs are often all taken, so most of this runs on Intel ones.
 jobs:
   app:
@@ -23,8 +23,9 @@ jobs:
           - { name: Every screen, mac: macos-26-intel }
           - { name: Small phone and large text, mac: macos-26-intel }
           - { name: iPad on its side, mac: macos-26-intel }
-          # Only builds, to be sure the newest Xcode is happy too.
-          - { name: Builds in Xcode 27, mac: xcode-27 }
+          # The newest Xcode, and the phone that folds.
+          - { name: Xcode 27 and iPhone Duo, mac: xcode-27 }
+          - { name: What Apple gets, mac: macos-26-intel }
     if: ${{ !cancelled() }}
     steps:
       - uses: actions/checkout@v4
@@ -34,9 +35,12 @@ jobs:
         run: |
           set -o pipefail
           swift test --package-path Packages/WagKit 2>&1 | grep -vE '^\[[0-9]+/[0-9]+\]' | tail -120
+      - name: Archive it and look inside
+        if: matrix.name == 'What Apple gets'
+        run: tools/store_check.sh
       - name: Build
         id: build
-        if: "!cancelled()"
+        if: "!cancelled() && matrix.name != 'What Apple gets'"
         run: tools/build.sh
       - name: Use it like a person would
         if: "!cancelled() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[quick]')"
@@ -44,12 +48,14 @@ jobs:
           NAME: ${{ matrix.name }}
         run: |
           case "$NAME" in
-            Core*) tools/use.sh "iPhone 17 Pro" testFirstRunThenAWalkThenComingBack testAGoodWalkBringsSomethingHome testBlockingRemovesADog testForgettingCanBeUndone \
+            Core*) tools/use.sh "iPhone 17 Pro" testFirstRunThenAWalkThenComingBack testAGoodWalkBringsSomethingHome testBlockingRemovesADog testReportingAsksWhyAndBlocks testForgettingCanBeUndone testLinksOpenTheRightTab \
                      testGoingQuietHidesEveryone testUnderAgeCannotSniff testSettingsOpenFromTheDogsPage testShotsGoOnTheTagAndComeOff testNothingClaimsToBeSentWithoutAServer ;;
             Everything*) tools/use.sh "iPhone 17 Pro" testEveryScreenLinesUp ;;
             "Every screen") tools/use.sh "iPhone 17 Pro" testScreens ;;
             Small*) tools/use.sh "iPhone SE (3rd generation)" testScreensWithLargeText ;;
             iPad*) tools/use.sh "iPad Pro 13-inch (M5)" testEveryScreenLinesUp testScreensSideways ;;
+            Xcode*) xcrun simctl list devicetypes | grep -E 'iPhone (1[78]|Air|Duo)|iPad Pro'
+                    if xcrun simctl list devicetypes | grep -q 'iPhone Duo'; then tools/use.sh "iPhone Duo" testEveryScreenLinesUp testScreens; else echo "No iPhone Duo on this Mac"; fi ;;
           esac
       - name: Photograph every screen
         if: "!cancelled() && steps.build.outcome == 'success' && startsWith(matrix.name, 'Core') && contains(github.event.head_commit.message, '[photos]')"
@@ -63,6 +69,26 @@ jobs:
           path: shots
           if-no-files-found: ignore
           retention-days: 7
+
+  # Download them from the run's page, under Artifacts.
+  pictures:
+    name: App Store pictures
+    if: contains(github.event.head_commit.message, '[store]')
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - run: ls -d "/Applications/Google Chrome.app" || brew install --cask google-chrome
+      - run: tools/store.sh
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled()"
+        with:
+          name: App Store pictures
+          path: |
+            AppStore/Screenshots/ready
+            AppStore/Screenshots/app
+          retention-days: 30
 
   post-room:
     name: Post room

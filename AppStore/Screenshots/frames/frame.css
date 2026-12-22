@@ -1,0 +1,7 @@
+/* The app's own fonts, from the app's own folder. */
+@font-face { font-family: "Bagel Fat One"; src: url("../../../WagMeetShared/Fonts/BagelFatOne-Regular.ttf"); }
+@font-face { font-family: Figtree; font-weight: 500; src: url("../../../WagMeetShared/Fonts/Figtree-Medium.ttf"); }
+@font-face { font-family: Figtree; font-weight: 600; src: url("../../../WagMeetShared/Fonts/Figtree-SemiBold.ttf"); }
+@font-face { font-family: Figtree; font-weight: 700; src: url("../../../WagMeetShared/Fonts/Figtree-Bold.ttf"); }
+@font-face { font-family: Figtree; font-weight: 800; src: url("../../../WagMeetShared/Fonts/Figtree-ExtraBold.ttf"); }
+body { margin: 0; }

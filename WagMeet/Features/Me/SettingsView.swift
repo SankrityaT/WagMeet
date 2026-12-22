@@ -7,7 +7,7 @@ struct SettingsView: View {
     @State private var sheet: Sheet?
     @State private var question: Question?
 
-    private enum Sheet: Identifiable { case park, audience, tag; var id: Self { self } }
+    private enum Sheet: Identifiable { case park, audience, tag, help; var id: Self { self } }
 
     var body: some View {
         Page(title: "Settings") {
@@ -37,7 +37,9 @@ struct SettingsView: View {
                     if let phone = URL(string: UIApplication.openSettingsURLString) {
                         Link(destination: phone) { LinkRow(icon: "iphone", title: "iPhone settings", detail: "Camera, notifications and the lock screen card") }.buttonStyle(.row)
                     }
-                    if let mail = Support.mail("Help with WagMeet") { Link(destination: mail) { LinkRow(icon: "envelope.fill", title: "Get help", detail: "Write to a person") }.buttonStyle(.row) }
+                    NavigationLink { RulesView() } label: { LinkRow(icon: "list.bullet", title: "Park rules") }.buttonStyle(.row)
+                    if let policy = Support.policy { Link(destination: policy) { LinkRow(icon: "hand.raised.fill", title: "Privacy policy") }.buttonStyle(.row) }
+                    if Support.email != nil { row("envelope.fill", "Get help", "Write to us") { sheet = .help } }
                 }
             }
             Titled(title: "Your things") {
@@ -54,6 +56,7 @@ struct SettingsView: View {
             case .park: ParkNameSheet()
             case .audience: AudienceSheet()
             case .tag: EditFactsSheet()
+            case .help: HelpSheet()
             }
         }
         .asks($question)

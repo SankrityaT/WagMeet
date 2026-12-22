@@ -63,7 +63,8 @@ struct PackView: View {
     }
 
     private var rows: some View {
-        let widest: CGFloat = typeSize.isAccessibilitySize ? 170 : 132
+        // Bigger dogs where there is room for them.
+        let widest: CGFloat = typeSize.isAccessibilitySize ? 170 : width > 640 ? 180 : 132
         let columns = max(typeSize.isAccessibilitySize ? 2 : 3, Int(width / widest))
         let chunks = stride(from: 0, to: friends.count, by: columns).map { Array(friends[$0..<min($0 + columns, friends.count)]) }
         return LazyVStack(spacing: Space.l) {
@@ -146,7 +147,7 @@ private struct FenceRow: View {
                     .opacity(friend.hasSniffed ? 1 : 0.55)
                     .grayscale(friend.hasSniffed ? 0 : 0.85)
                     .padding(.horizontal, 6)
-                    .frame(maxWidth: 140)
+                    .frame(maxWidth: 170)
                     .padding(.top, 22)
                     .padding(.bottom, -32)
                 label(friend).background { Board() }

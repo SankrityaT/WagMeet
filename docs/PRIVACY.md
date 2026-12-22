@@ -33,6 +33,8 @@ The rule behind every decision: **the safest thing to do with somebody's informa
 | Reminders are the phone's own | Local notifications, in the dog's words. Nothing is sent, and there is no push token. |
 | Nothing pushes you to walk | No streaks, no scores against other people, nothing for sale. A quiet day costs you nothing. |
 | Adults only for meeting | Apple's Declared Age Range. We keep yes or no, never an age. Declining counts as no. |
+| Everyone agrees to the same rules | Nobody can sniff before agreeing to the park rules (`GrownUpGate`, `RulesView`). |
+| Someone unpleasant can be stopped | Report says why, goes to a person, and blocks them at the same time (`ReportSheet`). |
 | Leaving is easy | Forget, block, or delete everything, which also empties waiting envelopes. |
 
 The sharing, blocking, quiet, naming, storage, diary and server rules are tested in `Packages/WagKit/Tests` and `supabase/tests`.

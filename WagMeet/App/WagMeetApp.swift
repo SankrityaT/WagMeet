@@ -61,6 +61,8 @@ struct RootView: View {
         .onAppear { model.cameForward() }
         .onChange(of: phase) { if phase == .active { model.cameForward() } }
         .task(id: phase) { if phase == .active { await model.keepUp() } }
+        // Widgets and App Store pages can open the app at the thing they were about.
+        .onOpenURL { link in if let place = link.host().flatMap(Tab.init) { tab = place } }
         .alert("New phone, new nose", isPresented: $model.needsNewSniffs) {
             Button("Got it") {}
         } message: { Text("Your pack is all here. To share walks again, sniff your friends next time you see them.") }

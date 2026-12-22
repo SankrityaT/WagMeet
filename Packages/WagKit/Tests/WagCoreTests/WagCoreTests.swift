@@ -242,6 +242,15 @@ struct Sniffing {
         }
     }
 
+    /// The picture we send Apple's reviewer has to open in the app they are reviewing.
+    @Test func theReviewersTagOpens() throws {
+        let file = URL(filePath: #filePath).appending(path: "../../../../../AppStore/Review/tag.txt").standardized
+        let code = try String(contentsOf: file, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+        let sniff = try Sniff.read(code, me: Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation)
+        #expect(sniff.tag.name == "Biscuit" && sniff.tag.breed == "corgi" && sniff.tag.wearing == [.bandana])
+        #expect(sniff.tag.shots?.areGood(.now) == true, "Time to draw the reviewer a new one")
+    }
+
     @Test func badCodesAreRefused() throws {
         let key = Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation
         #expect(throws: Sniff.Trouble.notWagMeet) { try Sniff.read("https://example.com", me: key) }
@@ -538,6 +547,28 @@ struct LookingBack {
         #expect(note.range(of: Data("Priya".utf8)) == nil && tag.range(of: Data("Priya".utf8)) == nil)
         try await luna.send(relay); try await bean.collect(relay)
         #expect(bean.wag.friends[0].human == nil)
+    }
+
+    @Test func asksForARatingOnceAndNotTooSoon() {
+        var wag = Wag()
+        for day in 1...4 { takeAWalk(&wag, day) }
+        let afterFour = wag.askToRate()
+        #expect(!afterFour, "Four walks is too soon")
+        takeAWalk(&wag, 5)
+        let withAFindWaiting = wag.askToRate()
+        #expect(!withAFindWaiting, "Not while something is waiting by the door")
+        for find in wag.atTheDoor { wag.pickUp(find) }
+        // Two finds the same would leave fewer than five different ones.
+        for day in 6...30 where wag.found.count < 5 { takeAWalk(&wag, day); for find in wag.atTheDoor { wag.pickUp(find) } }
+        let first = wag.askToRate(), second = wag.askToRate()
+        #expect(first)
+        #expect(!second, "Once is enough")
+    }
+
+    private func takeAWalk(_ wag: inout Wag, _ day: Int) {
+        let start = date("2026-06-01 09:00").addingTimeInterval(Double(day) * 86_400)
+        wag.startWalk(.walk(park: "Willow Park", starts: start, leavingNow: true), now: start)
+        wag.endWalk(now: start.addingTimeInterval(1500))
     }
 
     @Test func anOldFileStillOpens() throws {

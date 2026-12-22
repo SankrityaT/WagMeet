@@ -4,11 +4,17 @@ import SwiftUI
 /// Seven seconds with the back of your hand on the ground.
 struct PawCheckView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var step = Step.ready
-    @State private var left = 7
+    @State private var step: Step
+    @State private var left: Int
     @State private var run: Task<Void, Never>?
 
     private enum Step { case ready, counting, ask, fine, hot }
+
+    /// `stoppedAt` holds the count still, for a picture.
+    init(stoppedAt: Int? = nil) {
+        _step = State(initialValue: stoppedAt == nil ? .ready : .counting)
+        _left = State(initialValue: stoppedAt ?? 7)
+    }
 
     var body: some View {
         Page(title: "Paw check") {

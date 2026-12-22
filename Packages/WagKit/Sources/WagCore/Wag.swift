@@ -126,12 +126,13 @@ public struct Wag: Codable, Hashable, Sendable {
     private var sinceRare = 0
     private var lastFindDay: Date?
     private var findsThatDay = 0
+    private var hasAskedToRate = false
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case dog, park, isAdult, hasSeasons, reminders, isQuiet, friends, walks, blocked, myWalk, outSince, found, atTheDoor
-        case closet, newInCloset, owed, isOut, hellos, myKey, sinceRare, lastFindDay, findsThatDay
+        case closet, newInCloset, owed, isOut, hellos, myKey, sinceRare, lastFindDay, findsThatDay, hasAskedToRate
     }
 
     /// Anything a file from an older version doesn't have starts out fresh, so an update never
@@ -160,6 +161,7 @@ public struct Wag: Codable, Hashable, Sendable {
         sinceRare = try box.decodeIfPresent(Int.self, forKey: .sinceRare) ?? 0
         lastFindDay = try box.decodeIfPresent(Date.self, forKey: .lastFindDay)
         findsThatDay = try box.decodeIfPresent(Int.self, forKey: .findsThatDay) ?? 0
+        hasAskedToRate = try box.decodeIfPresent(Bool.self, forKey: .hasAskedToRate) ?? false
     }
 
     // MARK: Meeting
@@ -333,6 +335,13 @@ public struct Wag: Codable, Hashable, Sendable {
 
     public mutating func pickUp(_ find: String) {
         if let index = atTheDoor.firstIndex(of: find) { atTheDoor.remove(at: index) }
+    }
+
+    /// True once ever: when somebody has been coming back, and has just put a find away.
+    public mutating func askToRate() -> Bool {
+        guard !hasAskedToRate, walks.count >= 5, found.count >= 5, atTheDoor.isEmpty, myWalk == nil else { return false }
+        hasAskedToRate = true
+        return true
     }
 
     /// Note who came along. For the diary.

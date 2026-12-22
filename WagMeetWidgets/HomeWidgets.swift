@@ -41,7 +41,7 @@ private struct NoDog: View {
 struct ParkWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "park", provider: GlanceSource()) { entry in
-            if let glance = entry.glance { InThePark(glance: glance, date: entry.date) } else { NoDog() }
+            Group { if let glance = entry.glance { InThePark(glance: glance, date: entry.date) } else { NoDog() } }.widgetURL(URL(string: "wagmeet://park"))
         }
         .configurationDisplayName("The park")
         .description("Your dog, out in whatever weather the park is having.")
@@ -75,7 +75,7 @@ struct ParkWidget: Widget {
 struct DogWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "dog", provider: GlanceSource()) { entry in
-            if let glance = entry.glance { Portrait(glance: glance) } else { NoDog() }
+            Group { if let glance = entry.glance { Portrait(glance: glance) } else { NoDog() } }.widgetURL(URL(string: "wagmeet://me"))
         }
         .configurationDisplayName("Your dog")
         .description("Looking at you, hopefully.")
@@ -112,7 +112,7 @@ struct DogWidget: Widget {
 struct WeekWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "week", provider: GlanceSource()) { entry in
-            if let glance = entry.glance { Week(glance: glance, date: entry.date) } else { NoDog() }
+            Group { if let glance = entry.glance { Week(glance: glance, date: entry.date) } else { NoDog() } }.widgetURL(URL(string: "wagmeet://me"))
         }
         .configurationDisplayName("This week")
         .description("A paw for each day you got out.")

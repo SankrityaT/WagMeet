@@ -147,6 +147,11 @@ extension View {
 
 // MARK: Pictures
 
+extension EnvironmentValues {
+    /// True on a wide screen, where the words go next to the picture and it can use the whole height.
+    @Entry var isBesideWords = false
+}
+
 /// Every picture lives in one of these. Whatever colour it has stays inside.
 struct Picture<Content: View>: View {
     /// `fill` takes whatever room it is given.
@@ -154,11 +159,12 @@ struct Picture<Content: View>: View {
     var size = Size.medium
     var colour = Tone.sunk
     @ViewBuilder var content: Content
+    @Environment(\.isBesideWords) private var isBesideWords
 
     private func height(_ room: CGFloat) -> CGFloat {
         switch size {
         case .short: min(max(room * 0.24, 150), 220)
-        case .medium: min(max(room * 0.35, 220), 420)
+        case .medium: isBesideWords ? min(max(room * 0.56, 220), 720) : min(max(room * 0.35, 220), 420)
         case .tall: min(max(room * 0.48, 260), 480)
         case .fill: room
         }

@@ -14,7 +14,8 @@ extension AppModel {
 
 #if DEBUG
 /// A made-up pack for screenshots and UI checks. Debug builds only, never saved.
-/// `WAG_DEMO=pack|empty|new`, `WAG_TAB=park|pack|finds|me|sniff`, `WAG_HOUR=0...23`, `WAG_MONTH=1...12`.
+/// `WAG_DEMO=pack|empty|new`, `WAG_TAB=park|pack|finds|me|sniff`, `WAG_HOUR=0...23`, `WAG_MONTH=1...12`, `WAG_DAY=1...31`,
+/// `WAG_WEAR=flowerCrown,shades`, `WAG_FIND=golden_ball`, `WAG_QUIET=1`, `WAG_LEFT=3` (stops the paw check there).
 enum Demo {
     private static let settings = ProcessInfo.processInfo.environment
     static var tab: RootView.Tab? { settings["WAG_TAB"].flatMap(RootView.Tab.init) }
@@ -24,7 +25,7 @@ enum Demo {
         switch settings["WAG_SCREEN"] {
         case "tag": pushed { TagView(id: model.wag.friends[4].id) {} }
         case "met": MetView(met: .init(id: model.wag.friends[4].id, tag: model.wag.friends[4].tag, isNew: true), mine: model.wag.dog) {}
-        case "brought": BroughtView(find: Finds.named("bell") ?? Finds.all[0])
+        case "brought": BroughtView(find: Finds.named(settings["WAG_FIND"] ?? "bell") ?? Finds.all[0])
         case "find": FindCard(find: Finds.named("wishbone") ?? Finds.all[0])
         case "missing": FindCard(find: Finds.named("fallen_star") ?? Finds.all[0])
         case "dressup": DressUpView()
@@ -34,6 +35,9 @@ enum Demo {
         case "facts": OnboardingView(start: .facts, tag: model.wag.dog)
         case "promise": OnboardingView(start: .promise, tag: model.wag.dog)
         case "ontag": EditFactsSheet()
+        case "report": ReportSheet(friend: model.wag.friends[4]) { _ in }
+        case "help": HelpSheet()
+        case "rules": pushed { RulesView() }
         case "safety": pushed { SafetyView() }
         case "settings": pushed { SettingsView() }
         case "reminders": pushed { RemindersView() }
@@ -41,7 +45,7 @@ enum Demo {
         case "parkname": ParkNameSheet()
         case "human": HumanSheet(friend: model.wag.friends[4])
         case "walks": pushed { WalksView() }
-        case "paw": pushed { PawCheckView() }
+        case "paw": pushed { PawCheckView(stoppedAt: settings["WAG_LEFT"].flatMap(Int.init)) }
         case "guide": pushed { FirstHelloView() }
         case "grownup": TabPage(title: "Sniff") { GrownUpGate {} }
         case "remember": RememberSheet()
@@ -80,7 +84,7 @@ enum Demo {
         guard let kind = settings["WAG_DEMO"] else { return nil }
         let calendar = Calendar.current
         var today = Date.now
-        if let month = settings["WAG_MONTH"].flatMap(Int.init), let there = calendar.date(from: DateComponents(year: calendar.component(.year, from: today), month: month, day: 22)) { today = there }
+        if let month = settings["WAG_MONTH"].flatMap(Int.init), let there = calendar.date(from: DateComponents(year: calendar.component(.year, from: today), month: month, day: settings["WAG_DAY"].flatMap(Int.init) ?? 22)) { today = there }
         let now = calendar.date(bySettingHour: settings["WAG_HOUR"].flatMap(Int.init) ?? 14, minute: 5, second: 0, of: today) ?? today
         var wag = Wag()
         guard kind != "new" else { return AppModel(demo: wag, key: .init(), now: now) }
@@ -116,7 +120,9 @@ enum Demo {
             if day % 4 == 1 { wag.toggle(wag.friends[4].id, on: walk.id) }
         }
         for find in wag.atTheDoor { wag.pickUp(find) }
-        wag.wear([.beanie, .bandana])
+        let clothes = settings["WAG_WEAR"]?.split(separator: ",").compactMap { Wear(rawValue: String($0)) }
+        wag.wear(clothes ?? (Season(now) == .winter ? [.beanie, .bandana] : [.bandana]))
+        wag.setQuiet(settings["WAG_QUIET"] == "1")
         wag.reminders = Reminders(morning: 480, evening: 1080, days: Set(2...6))
         if settings["WAG_WALK"] == "1" { wag.startWalk(.walk(park: "Willow Park", starts: now, leavingNow: true), now: now.addingTimeInterval(-240)) }
         // Long enough out that something is on its way home.

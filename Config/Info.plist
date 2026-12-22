@@ -16,5 +16,25 @@
 	<string>$(WAG_RELAY_KEY)</string>
 	<key>WagContactEmail</key>
 	<string>$(WAG_CONTACT_EMAIL)</string>
+	<key>WagPrivacyPage</key>
+	<string>$(WAG_PRIVACY_PAGE)</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>WagMeet saves the card you made of your dog when you tap Save Image. It can't see your photos.</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>Paper</string>
+	</dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.SankrityaT.WagMeet</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>wagmeet</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

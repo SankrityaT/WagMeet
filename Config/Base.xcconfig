@@ -3,5 +3,7 @@
 WAG_RELAY_HOST =
 WAG_RELAY_KEY =
 WAG_CONTACT_EMAIL =
+// Your privacy policy's address without https:// in front. The same page App Store Connect links to.
+WAG_PRIVACY_PAGE =
 
 #include? "Secrets.xcconfig"

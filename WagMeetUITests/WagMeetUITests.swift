@@ -145,6 +145,34 @@ final class WagMeetUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Undo"].exists, "Blocking is not a slip")
     }
 
+    /// A report asks why, works on a phone with no email app, and takes the dog away too.
+    @MainActor func testReportingAsksWhyAndBlocks() {
+        let app = open(["WAG_DEMO": "pack", "WAG_TAB": "pack"])
+        tap(app.buttons["Bean, walk buddy"], "Bean")
+        tap(app.buttons["More"], "More")
+        tap(app.buttons["Report"], "Report")
+        let write = app.buttons["Write the report"]
+        XCTAssertTrue(write.waitForExistence(timeout: 8))
+        XCTAssertFalse(write.isEnabled, "Needs a reason")
+        tap(app.buttons["A rude name"], "A reason")
+        tap(write, "Write the report")
+        // Simulators have no email app, so the address has to be offered instead.
+        XCTAssertTrue(app.buttons["Copy the address"].waitForExistence(timeout: 8))
+        tap(app.buttons["Block Bean"], "Block Bean")
+        XCTAssertTrue(app.buttons["Biscuit, at the park"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["Bean, walk buddy"].exists)
+    }
+
+    /// Widgets and App Store pages open the app at the thing they were about.
+    @MainActor func testLinksOpenTheRightTab() {
+        let app = open(["WAG_DEMO": "pack", "WAG_TAB": "park"])
+        XCTAssertTrue(app.staticTexts["Luna wants out"].waitForExistence(timeout: 8))
+        XCUIDevice.shared.system.open(URL(string: "wagmeet://finds")!)
+        let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"]
+        if ask.waitForExistence(timeout: 4) { ask.tap() }
+        XCTAssertTrue(app.staticTexts["Finds"].waitForExistence(timeout: 8))
+    }
+
     @MainActor func testForgettingCanBeUndone() {
         let app = open(["WAG_DEMO": "pack", "WAG_TAB": "pack", "WAG_STILL": "1"])
         tap(app.buttons["Bean, walk buddy"], "Bean")
@@ -169,6 +197,8 @@ final class WagMeetUITests: XCTestCase {
     @MainActor func testUnderAgeCannotSniff() {
         let app = open(["WAG_DEMO": "pack", "WAG_TAB": "sniff", "WAG_ADULT": "0"])
         XCTAssertTrue(app.staticTexts["Sniffing is for grown-ups"].waitForExistence(timeout: 8))
+        XCTAssertTrue(starting("Park rules", in: app.buttons).exists, "The rules come before the first hello")
+        XCTAssertTrue(app.buttons["Agree and continue"].exists)
         XCTAssertFalse(app.buttons["Sniff theirs"].exists)
     }
 
@@ -178,6 +208,7 @@ final class WagMeetUITests: XCTestCase {
         XCTAssertTrue(starting("Your park", in: app.buttons).waitForExistence(timeout: 5))
         XCTAssertTrue(starting("Who sees walks", in: app.buttons).exists)
         app.swipeUp()
+        for row in ["Park rules", "Privacy policy", "Get help"] { XCTAssertTrue(starting(row, in: app.descendants(matching: .any)).waitForExistence(timeout: 5), row) }
         tap(app.buttons["Delete everything"], "Delete everything")
         XCTAssertTrue(app.buttons["Keep it all"].waitForExistence(timeout: 5), "Asks first")
     }
@@ -209,14 +240,14 @@ final class WagMeetUITests: XCTestCase {
     @MainActor func testEveryScreenLinesUp() {
         var wrong: [String] = []
         func check(_ what: String, _ got: CGFloat, _ want: CGFloat) { if abs(got - want) > 1 { wrong.append("\(what): \(got), should be \(want)") } }
-        // A phone's margin is 24. A page on an iPad sits in the middle, so there the first one sets the rule.
-        let isPad = UIDevice.current.userInterfaceIdiom == .pad
-        if isPad { XCUIDevice.shared.orientation = .landscapeLeft }
+        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
         defer { XCUIDevice.shared.orientation = .portrait }
 
-        var left: CGFloat? = isPad ? nil : 24, top: CGFloat?
+        // A phone's margin is 24. On anything wider, like an iPad or an open iPhone Duo, a page sits in the middle, so there the first one sets the rule.
+        var left: CGFloat?, top: CGFloat?
         for (name, title) in [("park", "Luna wants out"), ("pack", "The pack"), ("finds", "Finds"), ("me", "Luna"), ("sniff", "Sniff")] {
             let app = open(["WAG_DEMO": "pack", "WAG_TAB": name, "WAG_STILL": "1"])
+            if app.frame.width < 500 { left = 24 }
             let heading = app.staticTexts.matching(NSPredicate(format: "label == %@", title)).allElementsBoundByIndex.first { $0.frame.height > 30 } ?? app.staticTexts[title]
             guard heading.waitForExistence(timeout: 8) else { wrong.append("\(name) has no title"); continue }
             check("\(name) title left", heading.frame.minX, left ?? heading.frame.minX)
@@ -226,7 +257,7 @@ final class WagMeetUITests: XCTestCase {
         }
 
         var out: CGRect?, edges: (left: CGFloat, right: CGFloat)?
-        for name in ["tag", "met", "brought", "find", "dressup", "share", "maker", "safety", "settings", "reminders", "audience", "parkname", "walks", "paw", "guide", "remember", "facts", "ontag", "promise", "draw"] {
+        for name in ["tag", "met", "brought", "find", "dressup", "share", "maker", "safety", "rules", "report", "help", "settings", "reminders", "audience", "parkname", "walks", "paw", "guide", "remember", "facts", "ontag", "promise", "draw"] {
             let app = open(["WAG_DEMO": "pack", "WAG_SCREEN": name, "WAG_STILL": "1"])
             guard stands(app) else { wrong.append("\(name) fell over"); continue }
             let width = app.frame.width
@@ -236,8 +267,8 @@ final class WagMeetUITests: XCTestCase {
             check("\(name) way out left", frame.midX, (out ?? frame).midX)
             check("\(name) way out top", frame.midY, (out ?? frame).midY)
             out = out ?? frame
-            if !isPad { edges = (24, width - 24) }
-            for button in pieces(app) where button.type == .button && button.frame.height >= 54 && button.frame.width > (isPad ? 480 : width * 0.7) {
+            if width < 500 { edges = (24, width - 24) }
+            for button in pieces(app) where button.type == .button && button.frame.height >= 54 && button.frame.width > (width < 500 ? width * 0.7 : 480) {
                 check("\(name) \(button.label.prefix(24)) left", button.frame.minX, edges?.left ?? button.frame.minX)
                 check("\(name) \(button.label.prefix(24)) right", button.frame.maxX, edges?.right ?? button.frame.maxX)
                 edges = edges ?? (button.frame.minX, button.frame.maxX)
@@ -253,7 +284,7 @@ final class WagMeetUITests: XCTestCase {
     private static let screens: [(String, [String: String])] = [
         ("hello", ["WAG_DEMO": "new"]), ("park", ["WAG_TAB": "park"]), ("walking", ["WAG_TAB": "park", "WAG_WALK": "1", "WAG_HOUR": "18"]),
         ("night", ["WAG_TAB": "park", "WAG_HOUR": "22"]), ("summer", ["WAG_TAB": "park", "WAG_MONTH": "7"]), ("pack", ["WAG_TAB": "pack"]), ("finds", ["WAG_TAB": "finds"]), ("me", ["WAG_TAB": "me"]), ("sniff", ["WAG_TAB": "sniff"]),
-    ] + ["tag", "met", "brought", "find", "missing", "dressup", "share", "maker", "draw", "facts", "ontag", "promise", "safety", "settings", "reminders", "audience", "parkname", "human", "walks", "paw", "guide",
+    ] + ["tag", "met", "brought", "find", "missing", "dressup", "share", "maker", "draw", "facts", "ontag", "promise", "safety", "rules", "report", "help", "settings", "reminders", "audience", "parkname", "human", "walks", "paw", "guide",
          "grownup", "emptypark", "emptypack", "emptyfinds", "emptywalks"].map { ($0, ["WAG_SCREEN": $0]) }
 
     @MainActor func testScreens() throws { try audit("normal", []) }
