@@ -33,10 +33,10 @@ jobs:
           swift test --package-path Packages/WagKit 2>&1 | grep -vE '^\[[0-9]+/[0-9]+\]' | tail -120
       - name: Build
         id: build
-        if: always()
+        if: "!cancelled()"
         run: tools/build.sh
       - name: Use it like a person would
-        if: always() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[quick]')
+        if: "!cancelled() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[quick]')"
         env:
           NAME: ${{ matrix.name }}
         run: |
@@ -50,12 +50,12 @@ jobs:
             iPad*) tools/use.sh "iPad Pro 13-inch (M5)" testEveryScreenLinesUp testScreensSideways ;;
           esac
       - name: Photograph every screen
-        if: always() && steps.build.outcome == 'success' && startsWith(matrix.name, 'Core') && contains(github.event.head_commit.message, '[photos]')
+        if: "!cancelled() && steps.build.outcome == 'success' && startsWith(matrix.name, 'Core') && contains(github.event.head_commit.message, '[photos]')"
         continue-on-error: true
         timeout-minutes: 30
         run: ONLY=0 tools/screens.sh build/Build/Products/Debug-iphonesimulator/WagMeet.app shots
       - uses: actions/upload-artifact@v4
-        if: always() && startsWith(matrix.name, 'Core')
+        if: "!cancelled() && startsWith(matrix.name, 'Core')"
         with:
           name: shots
           path: shots
