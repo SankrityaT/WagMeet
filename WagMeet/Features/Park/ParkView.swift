@@ -158,7 +158,7 @@ struct ParkView: View {
     private var whoSeesWords: String {
         if wag.mayStillBeSeen, model.sharing == .trouble { return "No signal. Friends may still see your last walk until this gets through." }
         if wag.isQuiet { return "You're quiet. Nobody sees this." }
-        if model.sharing == .notSetUp { return "Only you. It stays on this phone." }
+        if model.sharing == .notSetUp { return "Only you. It stays on this \(Here.phone)." }
         if wag.audience.isEmpty { return wag.friends.isEmpty ? "Only you. Sniff a friend to share walks." : "Only you see this" }
         if model.sharing == .trouble { return "Can't reach friends right now. Trying again." }
         return "Seen by \(wag.audience.names)"

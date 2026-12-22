@@ -24,7 +24,7 @@ struct RemindersView: View {
             }
             if reminders.morning != nil || reminders.evening != nil { Titled(title: "On these days") { days } }
             Rows { shots }
-            Text("Your phone does the reminding, so nobody else knows when you walk. Skipping a day is fine.").font(.wagSmall).foregroundStyle(Tone.soft)
+            Text("Your \(Here.phone) does the reminding, so nobody else knows when you walk. Skipping a day is fine.").font(.wagSmall).foregroundStyle(Tone.soft)
         }
     }
 

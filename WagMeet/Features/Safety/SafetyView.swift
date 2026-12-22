@@ -13,7 +13,7 @@ struct SafetyView: View {
 
     var body: some View {
         Page(title: "Safety") {
-            Headline(title: headline, words: model.audience.isEmpty ? "Your walks stay on this phone." : "Nobody else can see you, find you or message you.")
+            Headline(title: headline, words: model.audience.isEmpty ? "Your walks stay on this \(Here.phone)." : "Nobody else can see you, find you or message you.")
             Rows {
                 Button { isChoosing = true } label: { LinkRow(icon: "eye", title: "Who sees walks", value: model.audience.isEmpty ? "Nobody" : model.audience.count.of("friend")) }.buttonStyle(.row)
                 QuietToggle()

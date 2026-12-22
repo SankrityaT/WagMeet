@@ -21,7 +21,7 @@ struct WalksView: View {
                 if let buddy = wag.bestBuddy, let park = wag.favouritePark {
                     HStack(spacing: Space.s) {
                         Stat(value: buddy.tag.name, words: "best walk buddy", font: .wagName)
-                        Stat(value: park, words: "favourite park", font: .wagName)
+                        Stat(value: park, words: "favorite park", font: .wagName)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
@@ -38,7 +38,7 @@ struct WalksView: View {
                         }
                     }
                 }
-                Text("Only on this phone. We keep the day, never the time.").font(.wagSmall).foregroundStyle(Tone.soft)
+                Text("Only on this \(Here.phone). We keep the day, never the time.").font(.wagSmall).foregroundStyle(Tone.soft)
             }
         }
         .toolbar {

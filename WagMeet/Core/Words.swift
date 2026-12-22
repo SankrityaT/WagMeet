@@ -1,5 +1,14 @@
 import DogKit
-import Foundation
+import UIKit
+
+/// What to call the thing in your hand.
+enum Here {
+    static var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+    /// By name.
+    static var device: String { isPad ? "iPad" : "iPhone" }
+    /// In passing.
+    static var phone: String { isPad ? "iPad" : "phone" }
+}
 
 /// How things are said. One place, one voice.
 extension DogTag.Play {
@@ -75,12 +84,12 @@ extension WalkNote.Hello {
 extension Wear {
     var name: String {
         switch self {
-        case .beanie: "Bobble hat"
+        case .beanie: "Pom-pom hat"
         case .flowerCrown: "Flower crown"
         case .partyHat: "Party hat"
         case .leafHat: "A leaf"
         case .starBoppers: "Star boppers"
-        case .shades: "Dark glasses"
+        case .shades: "Sunglasses"
         case .heartSpecs: "Heart glasses"
         case .goggles: "Goggles"
         case .bandana: "Red bandana"

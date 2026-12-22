@@ -30,7 +30,7 @@ Apple counts a word once and joins words up across all three fields ("dog" + "jo
 puppy,pet,tracker,journal,reminder,calendar,cozy,game,collect,treasure,widget,friend,playdate,leash
 ```
 
-## Description (1,547 of 4,000)
+## Description (1,546 of 4,000)
 ```
 Stay out ten minutes and your dog brings something home. A good stick. One sock, never two. Once in a while, the golden ball.
 
@@ -50,7 +50,7 @@ KEEP A WALK DIARY
 A calendar of every walk, reminders in your dog's own words, three widgets and a lock screen card.
 
 LOOK AFTER THOSE PAWS
-A seven second check for hot pavements, a guide to first hellos, and a reminder when shots are due.
+A seven second check for hot pavement, a guide to first hellos, and a reminder when shots are due.
 
 PRIVATE ON PURPOSE
 WagMeet never reads your phone's location. No strangers, no nearby list, no photos, no messages to moderate, no account, no ads and no tracking. Dogs join your pack only when you meet in person. Walks are sealed on your phone before they leave it, so our server can't read them.
@@ -127,6 +127,21 @@ Promotional text for each (170 at most):
 New on iOS 27: a wide picture across the top of the page, and one in search results. Both are optional, and can be changed later
 without a new version of the app. `tools/store.sh` makes these too, in `Screenshots/ready/wide`: `header.png` (3840 × 1646, kept free
 of words) and `search.png` (3840 × 2560).
+
+## A winter event
+
+Once the app is live, an in-app event gets its own card on your page and in search, and Apple can feature it. This one is honest,
+because the six winter finds really do go away in spring. Up to 31 days, and it can show up to 14 days before it starts, so
+1 to 28 February leaves time. Leave out countries where February is summer, because their park has no snow.
+
+| Field | Text | Length |
+|---|---|---|
+| Name | Cold Days Treasure Hunt | 23 of 30 |
+| Short description | Six finds that only turn up in winter. | 38 of 50 |
+| Long description | Snowballs, a jingle bell and four more finds are out until the end of February. Walk ten minutes to bring one home. | 115 of 120 |
+| Badge | Special Event | |
+| Opens the app at | `wagmeet://finds` | |
+| Pictures | `Screenshots/ready/event/card.png` (3840 × 2160) and `details.png` (2160 × 3840) | |
 
 ## Age rating
 

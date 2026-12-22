@@ -64,6 +64,7 @@ xcrun simctl ui "$D" appearance dark
 shot safety WAG_SCREEN=safety WAG_QUIET=1
 finish
 
+echo "=== What each photograph says"; swift tools/words.swift "$OUT"/*/*.png
 # Widgets live on a Home Screen, so that one is yours to take: $OUT/iphone/widgets.png, from an iPhone Pro Max.
 python3 tools/frames.py || bad=1
 exit $bad

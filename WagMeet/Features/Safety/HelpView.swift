@@ -58,7 +58,7 @@ private struct Address: View {
     var body: some View {
         if let email = Support.email {
             Card {
-                CardTitle(title: hasNoMail ? "No email app on this iPhone" : "Our address")
+                CardTitle(title: hasNoMail ? "No email app on this \(Here.device)" : "Our address")
                 Text(hasNoMail ? "Write to \(email) from anywhere you like." : email).font(.wagBody).foregroundStyle(Tone.soft).textSelection(.enabled)
                 Button(isCopied ? "Copied" : "Copy the address") {
                     UIPasteboard.general.string = email
@@ -105,7 +105,7 @@ struct ReportSheet: View {
             Headline(title: "What happened?", words: "A person reads this. \(friend.tag.name)'s human isn't told.")
             Wrap { ForEach(Reason.allCases, id: \.self) { why in Chip(title: why.rawValue, isOn: reason == why) { reason = why } } }
             Rows {
-                Toggle(isOn: $blocks) { RowWords(icon: "hand.raised.fill", title: "Block \(friend.tag.name) too", detail: "They leave your pack straight away and can't be sniffed back in.") }
+                Toggle(isOn: $blocks) { RowWords(icon: "hand.raised.fill", title: "Block \(friend.tag.name) too", detail: "They leave your pack right away and can't be sniffed back in.") }
                     .tint(Tone.leaf)
                     .rowRoom()
             }
@@ -136,12 +136,12 @@ struct ReportSheet: View {
 struct RulesView: View {
     var body: some View {
         Page(title: "Park rules") {
-            Headline(title: "Be good", words: "WagMeet is for meeting dogs, and the people on the other end of the lead.")
+            Headline(title: "Be good", words: "WagMeet is for meeting dogs, and the people on the other end of the leash.")
             Rows {
                 rule("heart.fill", "Be kind", "To dogs, and to people.")
                 rule("textformat", "Keep names clean", "No insults, nothing sexual, nobody's contact details.")
                 rule("hand.raised.fill", "No means no", "If someone would rather not meet or share, leave it there.")
-                rule("flag.fill", "Report and block", "Open the dog's tag and tap the three dots. Blocking works straight away.")
+                rule("flag.fill", "Report and block", "Open the dog's tag and tap the three dots. Blocking works right away.")
             }
             Text("There is no room here for abuse or offensive names, and there are no second chances.").font(.wagSmall).foregroundStyle(Tone.soft)
         }

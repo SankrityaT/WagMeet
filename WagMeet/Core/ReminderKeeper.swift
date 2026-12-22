@@ -14,7 +14,7 @@ enum ReminderKeeper {
             ("\(name) has brought you a shoe", "Wrong shoe. Right idea."),
             ("\(name) checked the weather", "It's perfect. It's always perfect."),
             ("\(name) is ready", "\(name) has been ready for hours."),
-            ("\(name) is sitting very nicely", "Quite near the lead, by coincidence."),
+            ("\(name) is sitting very nicely", "Quite near the leash, by coincidence."),
             ("\(name) sighed at you", "It was a long one."),
         ]
         return lines[((day - 1) % lines.count + lines.count) % lines.count]

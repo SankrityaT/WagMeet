@@ -44,7 +44,7 @@ The sharing, blocking, quiet, naming, storage, diary and server rules are tested
 Airbnb checks IDs because strangers book strangers. Here nobody can be found, and a dog only joins your pack when two
 people stand next to each other and scan. That is the check.
 
-- **No IDs or selfies.** The safest pile of driving licences is the one that was never collected. Apple answers the one
+- **No IDs or selfies.** The safest pile of driver's licenses is the one that was never collected. Apple answers the one
   question we need, whether someone is 18, without telling us who they are.
 - **No score for a person, shown or hidden.** Rating the people at your own park starts feuds, and a secret score is a
   judgement nobody can see or argue with. The tag has facts instead: when you met, and how often you've walked together.

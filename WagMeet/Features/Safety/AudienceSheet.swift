@@ -21,7 +21,7 @@ struct AudienceSheet: View {
                 Text("Once you've sniffed a dog in person, you can choose to share walks with them here.").font(.wagBody).foregroundStyle(Tone.soft)
             } else {
                 Rows(inset: 72) { ForEach(sniffed) { WalkBuddyRow(friend: $0) } }
-                Text("They see that you're going, the park's name and roughly when. Nothing comes from your phone's location, and it's gone when the walk ends.")
+                Text("They see that you're going, the park's name and roughly when. Nothing comes from your \(Here.phone)'s location, and it's gone when the walk ends.")
                     .font(.wagSmall).foregroundStyle(Tone.soft)
             }
         }

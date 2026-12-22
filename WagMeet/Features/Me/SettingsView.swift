@@ -35,7 +35,7 @@ struct SettingsView: View {
                     NavigationLink { SafetyView() } label: { LinkRow(icon: "checkmark.shield.fill", title: "How WagMeet keeps you safe") }.buttonStyle(.row)
                     if !model.wag.blocked.isEmpty { row("nosign", "Blocked dogs", "\(model.wag.blocked.count)") { question = unblocking } }
                     if let phone = URL(string: UIApplication.openSettingsURLString) {
-                        Link(destination: phone) { LinkRow(icon: "iphone", title: "iPhone settings", detail: "Camera, notifications and the lock screen card") }.buttonStyle(.row)
+                        Link(destination: phone) { LinkRow(icon: Here.isPad ? "ipad" : "iphone", title: "\(Here.device) settings", detail: "Camera, notifications and the lock screen card") }.buttonStyle(.row)
                     }
                     NavigationLink { RulesView() } label: { LinkRow(icon: "list.bullet", title: "Park rules") }.buttonStyle(.row)
                     if let policy = Support.policy { Link(destination: policy) { LinkRow(icon: "hand.raised.fill", title: "Privacy policy") }.buttonStyle(.row) }

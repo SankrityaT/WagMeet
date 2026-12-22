@@ -40,8 +40,8 @@ struct GrownUpGate: View {
 
     private var words: String {
         switch state {
-        case .ask, .asking: "Meeting other people through WagMeet is for adults only. Your iPhone can confirm you're 18 or older without telling us your age."
-        case .cannotTell: "Your iPhone couldn't answer, so we'll take your word for it."
+        case .ask, .asking: "Meeting other people through WagMeet is for adults only. Your \(Here.device) can confirm you're 18 or older without telling us your age."
+        case .cannotTell: "Your \(Here.device) couldn't answer, so we'll take your word for it."
         case .notYet: "You can still walk, collect finds, dress up your dog and keep a pack from memory. Sniffing and sharing walks open up when you're 18."
         }
     }

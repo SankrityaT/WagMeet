@@ -103,10 +103,10 @@ struct FirstHelloView: View {
 
     private struct Step { let title: String, words: String, left: String, right: String?, gap: Double }
     private static let steps = [
-        Step(title: "Ask first", words: "Call out before you're close: \u{201C}Is yours happy to say hi?\u{201D} A yellow ribbon on a lead means give them room.", left: "golden", right: nil, gap: 0),
+        Step(title: "Ask first", words: "Call out before you're close: \u{201C}Is yours happy to say hi?\u{201D} A yellow ribbon on a leash means give them room.", left: "golden", right: nil, gap: 0),
         Step(title: "Pick neutral ground", words: "Somewhere neither dog thinks is theirs, with space to walk away.", left: "beagle", right: "pug", gap: 0.3),
-        Step(title: "Keep leads loose", words: "A tight lead tells a dog something's wrong. Let it hang in a curve, and don't let two leads tangle.", left: "corgi", right: "shiba", gap: 0.24),
-        Step(title: "Three seconds, then away", words: "Let them sniff, count to three, and call yours back. If both turn round for more, let them.", left: "shiba", right: "husky", gap: 0.13),
+        Step(title: "Keep leashes loose", words: "A tight leash tells a dog something's wrong. Let it hang in a curve, and don't let two leashes tangle.", left: "corgi", right: "shiba", gap: 0.24),
+        Step(title: "Three seconds, then away", words: "Let them sniff, count to three, and call yours back. If both turn around for more, let them.", left: "shiba", right: "husky", gap: 0.13),
         Step(title: "Watch the whole dog", words: "Loose and wiggly is good. Stiff, staring, tucked tail or lip licking means it's time to go.", left: "dalmatian", right: nil, gap: 0),
         Step(title: "Walk side by side", words: "Still unsure? Walk the same way with a gap between you. It's the easiest hello there is.", left: "dachshund", right: "poodle", gap: 0.28),
     ]
@@ -117,7 +117,7 @@ struct FirstHelloView: View {
             Picture { scene(step) }
             Headline(title: step.title, words: step.words)
             if index == Self.steps.count - 1 {
-                Text("Worried about how your dog reacts? A qualified trainer or behaviourist can help.").font(.wagSmall).foregroundStyle(Tone.soft)
+                Text("Worried about how your dog reacts? A qualified trainer or behaviorist can help.").font(.wagSmall).foregroundStyle(Tone.soft)
             }
         } footer: {
             ProgressPills(count: Self.steps.count, current: index)

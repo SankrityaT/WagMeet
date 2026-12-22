@@ -34,4 +34,4 @@ Things only you can do. Everything else is done, and [REVIEW.md](REVIEW.md) goes
 ## Once it's live
 
 - [ ] Answer every report within a day. Apple expects it, and so do the park rules.
-- [ ] Make the custom product pages in [LISTING.md](LISTING.md). They need the app to be live first.
+- [ ] Make the custom product pages in [LISTING.md](LISTING.md). They need the app to be live first. So does the winter event.

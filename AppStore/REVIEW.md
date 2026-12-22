@@ -101,7 +101,7 @@ quietly throws away anything longer, so ours is counted.
 | 5.1.3 | Health data | **Fine.** A dog's shots aren't a person's health data, and the owner chooses to say. |
 | 5.1.4 | Children | **Fixed.** Meeting is 18 and over, checked with Apple. **You:** the lawyer on age laws where you launch. |
 | 5.1.5 | Location | **Fine.** Never used. |
-| 5.2 | Only your own work | **Fine.** Fonts are free to embed, and their licences are in `docs`. |
+| 5.2 | Only your own work | **Fine.** Fonts are free to embed, and their licenses are in `docs`. |
 | 5.3 | Contests and gambling | **Fine.** Finds are luck, but nothing can be bought or won. |
 | 5.4, 5.5 | VPNs and device management | Doesn't apply. |
 | 5.6 | Honest reviews and charts | **Fine.** Only Apple's rating question. |

@@ -56,7 +56,7 @@ struct PackView: View {
 
     private var add: some View {
         Menu {
-            Button("Sniff a dog nearby", systemImage: "nose", action: goSniff)
+            Button("Sniff a dog", systemImage: "nose", action: goSniff)
             Button("Add one from memory", systemImage: "pencil") { isAdding = true }
         } label: { RoundGlyph(icon: "plus") }
             .accessibilityLabel("Add a dog")

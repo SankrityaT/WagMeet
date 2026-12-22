@@ -26,7 +26,7 @@ private struct LockedView: View {
     var body: some View {
         Page(title: "") {
             Picture { DogView(Breed.named("beagle").look).padding(Space.xl) }
-            Headline(title: "Can't open your pack yet", words: "Everything's still here. Unlock your iPhone and try again.")
+            Headline(title: "Can't open your pack yet", words: "Everything's still here. Unlock your \(Here.device) and try again.")
         } footer: {
             Button("Try again") { model.cameForward() }.buttonStyle(.pill)
         }

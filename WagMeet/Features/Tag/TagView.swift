@@ -30,7 +30,7 @@ struct TagView: View {
                 about(friend)
                 if friend.isWalkBuddy, !model.wag.isQuiet, model.sharing != .notSetUp { hellos(friend) }
                 if !friend.hasSniffed {
-                    Text("This tag is only on your phone. \(friend.tag.name)'s human doesn't know about it, so nothing is shared.")
+                    Text("This tag is only on your \(Here.phone). \(friend.tag.name)'s human doesn't know about it, so nothing is shared.")
                         .font(.wagBody).foregroundStyle(Tone.soft)
                     Button("Sniff to make it official") { dismiss(); goSniff() }.buttonStyle(.pill)
                 }
@@ -131,7 +131,7 @@ struct HumanSheet: View {
 
     var body: some View {
         Page(title: "\(friend.tag.name)'s human") {
-            Headline(title: "Who's that again?", words: "Just a first name, for you. It stays on this phone, and they never see it.")
+            Headline(title: "Who's that again?", words: "Just a first name, for you. It stays on this \(Here.phone), and they never see it.")
             Field(title: "Name", hint: "Priya", text: $name, focuses: true, submit: save)
         } footer: {
             Button("Save", action: save).buttonStyle(.pill)

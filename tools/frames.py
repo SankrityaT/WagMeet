@@ -12,7 +12,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent / "AppStore" / "Screenshots"
 # Each folder of frames, its size on the page, and how much bigger the picture is.
-SIZES = {"iphone": (440, 956, 3), "pages": (440, 956, 3), "ipad": (1032, 1376, 2), "header": (1920, 823, 2), "search": (1920, 1280, 2)}
+SIZES = {"iphone": (440, 956, 3), "pages": (440, 956, 3), "ipad": (1032, 1376, 2), "header": (1920, 823, 2), "search": (1920, 1280, 2),
+         "card": (1920, 1080, 2), "details": (1080, 1920, 2)}
 CHROMES = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "google-chrome", "chromium"]
 
 
@@ -85,7 +86,7 @@ def main():
         if missing:
             skipped.append(f"{name} needs {(frame.parent / missing[0]).resolve().relative_to(HERE)}")
             continue
-        width, height, scale = SIZES[name.name if name.parts[0] == "wide" else name.parts[0]]
+        width, height, scale = SIZES.get(name.name) or SIZES[name.parts[0]]
         chrome = chrome or Chrome()
         picture = chrome.photograph(frame, width, height, scale)
         size, kind = struct.unpack(">II", picture[16:24]), picture[25]

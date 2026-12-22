@@ -42,11 +42,11 @@ public enum Finds {
             Find("wishbone", "A forked one", "Make a wish and hold an end each."),
             Find("log", "Technically a log", "It did not fit through the gate."),
             Find("best_stick", "The best stick", "Every dog in the park has asked about it."),
-            Find("driftwood", "Driftwood", "There is no sea near here.", rare: true),
+            Find("driftwood", "Driftwood", "There is no ocean near here.", rare: true),
         ]),
         FindSet(id: "toys", name: "Toys", words: "Nobody saw anything.", when: .any, finds: [
             Find("tennis_ball", "Somebody's ball", "Finders keepers is the law here."),
-            Find("rope", "A tuggy rope", "Both ends belong to me."),
+            Find("rope", "A tug rope", "Both ends belong to me."),
             Find("frisbee", "A chewed frisbee", "More of a suggestion of a frisbee."),
             Find("duck", "A squeaky duck", "The squeak lasted four minutes."),
             Find("half_ball", "Half a ball", "Still works. Bounces sideways."),
@@ -60,7 +60,7 @@ public enum Finds {
             Find("spinner", "A spinner", "Dropped it forty times. Still good."),
             Find("clover", "Four leaves", "Rolled on it for luck.", rare: true),
         ]),
-        FindSet(id: "lost", name: "Lost things", words: "Handed in. To me.", when: .any, finds: [
+        FindSet(id: "lost", name: "Lost things", words: "Turned in. To me.", when: .any, finds: [
             Find("sock", "One sock", "There is never a second one."),
             Find("mitten", "A lost mitten", "Someone has one cold hand."),
             Find("sun_hat", "Somebody's hat", "It blew. I ran. We are both fine."),
@@ -69,7 +69,7 @@ public enum Finds {
             Find("bottle", "A message in a bottle", "It says: hello, dog.", rare: true),
         ]),
         FindSet(id: "dark", name: "After dark", words: "Only on evening walks.", when: .evening, finds: [
-            Find("torch", "A torch", "Found it because it was on."),
+            Find("torch", "A flashlight", "Found it because it was on."),
             Find("glow_stick", "A glow stick", "Someone had a better night than us."),
             Find("owl_feather", "An owl's feather", "She heard me coming. Obviously."),
             Find("moon_stone", "A moon stone", "Warm on one side. No idea why."),
@@ -79,7 +79,7 @@ public enum Finds {
         FindSet(id: "cold", name: "Cold days", words: "Only in winter.", when: .winter, finds: [
             Find("snowball", "A snowball", "It was bigger when I found it."),
             Find("carrot", "A carrot nose", "The snowman was finished with it."),
-            Find("bauble", "A bauble", "The tree has others."),
+            Find("bauble", "An ornament", "The tree has others."),
             Find("bell", "A jingle bell", "Everyone knows where I am now."),
             Find("scarf", "A long scarf", "I am wearing it home."),
             Find("snowflake", "One snowflake", "It hasn't melted. Don't ask.", rare: true),

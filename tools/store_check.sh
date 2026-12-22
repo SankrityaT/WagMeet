@@ -34,8 +34,9 @@ for part in "$APP/WagMeet" "$EXT/WagMeetWidgets"; do
   grep -qE 'WAG_(DEMO|SCREEN|TAB|RESET|STILL)' <<< "$words" && fail "Test switches are in $(basename "$part")"
   # APIs Apple wants a reason for. We say we use none.
   grep -qE 'NSUserDefaults|systemUptime|mach_absolute_time|NSFileSystemFreeSize|volumeAvailableCapacity|activeInputModes' <<< "$words$(nm -u "$part" 2>/dev/null)" && fail "$(basename "$part") uses something the privacy manifest doesn't mention"
-  # Nothing that can find or follow anybody.
-  otool -L "$part" | grep -qE 'CoreLocation|AdSupport|AppTrackingTransparency|Contacts\.framework' && fail "$(basename "$part") links something it has no business with"
+  # Nothing that can find or follow anybody. Apple's own frameworks may bring Core Location along, so look for what is used.
+  spies=$(nm -u "$part" 2>/dev/null | grep -oE '(CLLocation|CLGeocoder|CLMonitor|ASIdentifier|ATTracking|CNContact|MKMap|CLBeacon)[A-Za-z]*' | sort -u | tr '\n' ' ')
+  [ -z "$spies" ] || fail "$(basename "$part") uses $spies"
 done
 echo "Version $(info "$APP" CFBundleShortVersionString) ($(info "$APP" CFBundleVersion)), $(du -sh "$APP" | cut -f1) before Apple squeezes it"
 [ $bad = 0 ] && echo "STORE CHECK PASSED"

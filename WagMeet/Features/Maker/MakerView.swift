@@ -21,7 +21,7 @@ struct MakerView: View {
         ("Slate", RGB(0x6F8294)), ("Ginger", RGB(0xE8954A)), ("Sand", RGB(0xE3BE84)), ("Chestnut", RGB(0x8A5A3C)),
         ("Cocoa", RGB(0x4A332D)), ("Charcoal", RGB(0x34363A)), ("Cream", RGB(0xF6F2E8)), ("Red", RGB(0xB4552D)),
     ]
-    static let lights: [(name: String, coat: RGB)] = [("White", RGB(0xFFF9EE)), ("Cream", RGB(0xF6D9A2)), ("Tan", RGB(0xC9793F)), ("Grey", RGB(0xB9C0C4))]
+    static let lights: [(name: String, coat: RGB)] = [("White", RGB(0xFFF9EE)), ("Cream", RGB(0xF6D9A2)), ("Tan", RGB(0xC9793F)), ("Gray", RGB(0xB9C0C4))]
     static let collars: [(name: String, coat: RGB)] = [
         ("Red", RGB(0xF2553D)), ("Blue", RGB(0x2F6BDB)), ("Green", RGB(0x1E8C5A)), ("Yellow", RGB(0xF0C62E)),
         ("Pink", RGB(0xE86FA0)), ("Teal", RGB(0x167A8B)), ("Purple", RGB(0x7B5BD6)),
@@ -87,8 +87,8 @@ struct MakerView: View {
                 picker("Markings", DogLook.Marking.allCases, \.marking) { $0.word }
                 picker("Eyes", [false, true], \.blueEyes) { $0 ? "Blue" : "Brown" }
             case .coat:
-                swatches("Colour", Self.coats, \.coat)
-                if ![.plain, .spots, .dusky].contains(look.marking) || look.tail == .plume { swatches("Markings colour", Self.lights, \.light) }
+                swatches("Color", Self.coats, \.coat)
+                if ![.plain, .spots, .dusky].contains(look.marking) || look.tail == .plume { swatches("Markings color", Self.lights, \.light) }
                 picker("Fur", DogLook.Coat.allCases, \.fur) { $0 == .fluffy ? "Fluffy" : "Smooth" }
             case .shape:
                 picker("Build", DogLook.Build.allCases, \.build) { $0.word }

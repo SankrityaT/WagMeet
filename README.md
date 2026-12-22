@@ -14,7 +14,7 @@ It never reads your phone's location. No strangers, no photos, no typing to each
 
 ## Run it
 
-Open `WagMeet.xcodeproj` in Xcode 26 or later and press Run. It works straight away on the phone alone. To run on a real iPhone, copy `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig` and add your team. Xcode then sets up the App Group the widgets read from.
+Open `WagMeet.xcodeproj` in Xcode 26 or later and press Run. It works right away on the phone alone. To run on a real iPhone, copy `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig` and add your team. Xcode then sets up the App Group the widgets read from.
 
 To share walks between phones, apply `supabase/migrations` to a Supabase project and add its host and publishable key to the same file.
 
