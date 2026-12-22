@@ -157,7 +157,7 @@ final class WagMeetUITests: XCTestCase {
         tap(app.buttons["A rude name"], "A reason")
         tap(write, "Write the report")
         // Simulators have no email app, so the address has to be offered instead.
-        XCTAssertTrue(app.buttons["Copy the address"].waitForExistence(timeout: 8))
+        XCTAssertTrue(starting("Copy the address", in: app.buttons).waitForExistence(timeout: 8))
         tap(app.buttons["Block Bean"], "Block Bean")
         XCTAssertTrue(app.buttons["Biscuit, at the park"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["Bean, walk buddy"].exists)

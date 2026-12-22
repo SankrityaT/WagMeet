@@ -50,33 +50,36 @@ private struct MailButton: View {
     }
 }
 
-/// Our address, for a phone with no email app.
+/// Our address, to copy. The way through on a phone with no email app.
 private struct Address: View {
     let hasNoMail: Bool
     @State private var isCopied = false
 
     var body: some View {
         if let email = Support.email {
-            Card {
-                CardTitle(title: hasNoMail ? "No email app on this \(Here.device)" : "Our address")
-                Text(hasNoMail ? "Write to \(email) from anywhere you like." : email).font(.wagBody).foregroundStyle(Tone.soft).textSelection(.enabled)
-                Button(isCopied ? "Copied" : "Copy the address") {
-                    UIPasteboard.general.string = email
-                    Haptics.shared.tap()
-                    isCopied = true
+            VStack(alignment: .leading, spacing: Space.m) {
+                if hasNoMail { Text("There's no email app on this \(Here.device), so write to us from anywhere you like.").font(.wagBody).foregroundStyle(Tone.soft) }
+                Rows {
+                    Button {
+                        UIPasteboard.general.string = email
+                        Haptics.shared.tap()
+                        isCopied = true
+                    } label: { LinkRow(icon: isCopied ? "checkmark" : "doc.on.doc", title: isCopied ? "Copied" : "Copy the address", detail: email, goes: false) }
+                        .buttonStyle(.row)
                 }
-                .buttonStyle(.pill(.quiet))
             }
         }
     }
 }
 
 struct HelpSheet: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var hasNoMail = false
 
     var body: some View {
         Page(title: "Get help") {
+            if let dog = model.wag.dog { Picture(size: .short, colour: Tone.sky) { DogPortrait(tag: dog) } }
             Headline(title: "Write to a person", words: "Stuck, worried, or something isn't right? Tell us and a person will read it.")
             Address(hasNoMail: hasNoMail)
         } footer: {
