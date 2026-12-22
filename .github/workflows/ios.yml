@@ -4,10 +4,10 @@ on:
     branches: [rebuild]
 permissions:
   contents: read
-# In a commit message, "[quick]" stops after the build, "[photos]" also photographs every screen, and "[pictures]" makes the App Store
-# pictures and nothing else, without stopping any tests that are already running.
+# In a commit message, "[quick]" stops after the build and "[photos]" also photographs every screen. "[pictures]" makes the App Store
+# pictures and nothing else, and "[screens]" runs only screens.yml. Neither stops tests that are already running here.
 concurrency:
-  group: ios-${{ contains(github.event.head_commit.message, '[pictures]') && github.run_id || github.ref }}
+  group: ios-${{ (contains(github.event.head_commit.message, '[pictures]') || contains(github.event.head_commit.message, '[screens]')) && github.run_id || github.ref }}
   cancel-in-progress: true
 jobs:
   app:
@@ -21,11 +21,8 @@ jobs:
           # The newest Xcode and iOS, and the phone that folds. There are few of these Macs, so one job only.
           - { name: Xcode 27 and iPhone Duo, mac: xcode-27 }
           - { name: Core and journeys, mac: macos-26-intel }
-          - { name: Every screen, mac: macos-26-intel }
-          - { name: Small phone and large text, mac: macos-26-intel }
-          - { name: iPad on its side, mac: macos-26-intel }
           - { name: What Apple gets, mac: macos-26-intel }
-    if: "!cancelled() && !contains(github.event.head_commit.message, '[pictures]')"
+    if: "!cancelled() && !contains(github.event.head_commit.message, '[pictures]') && !contains(github.event.head_commit.message, '[screens]')"
     steps:
       - uses: actions/checkout@v4
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
@@ -49,9 +46,6 @@ jobs:
           JOURNEYS="testFirstRunThenAWalkThenComingBack testAGoodWalkBringsSomethingHome testBlockingRemovesADog testReportingAsksWhyAndBlocks testForgettingCanBeUndone testLinksOpenTheRightTab testGoingQuietHidesEveryone testUnderAgeCannotSniff testSettingsOpenFromTheDogsPage testShotsGoOnTheTagAndComeOff testNothingClaimsToBeSentWithoutAServer"
           case "$NAME" in
             Core*) tools/use.sh "iPhone 17 Pro" $JOURNEYS testEveryScreenLinesUp ;;
-            "Every screen") tools/use.sh "iPhone 17 Pro" testScreens ;;
-            Small*) tools/use.sh "iPhone SE (3rd generation)" testScreensWithLargeText ;;
-            iPad*) tools/use.sh "iPad Pro 13-inch (M5)" testEveryScreenLinesUp testScreensSideways ;;
             *Duo) if xcrun simctl list devicetypes | grep -q 'iPhone Duo'; then tools/use.sh "iPhone Duo" testEveryScreenLinesUp testScreens; else echo "No iPhone Duo on this Mac"; fi ;;
           esac
       - name: Photograph every screen
@@ -89,7 +83,7 @@ jobs:
 
   post-room:
     name: Post room
-    if: "!contains(github.event.head_commit.message, '[pictures]')"
+    if: "!contains(github.event.head_commit.message, '[pictures]') && !contains(github.event.head_commit.message, '[screens]')"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -1,0 +1,31 @@
+name: Every screen
+on:
+  push:
+    branches: [rebuild]
+permissions:
+  contents: read
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+# Opens every screen and lets Apple's own accessibility audit look at it. Slow, so it runs beside the other tests.
+jobs:
+  look:
+    name: ${{ matrix.name }}
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    if: "!contains(github.event.head_commit.message, '[pictures]') && !contains(github.event.head_commit.message, '[quick]')"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: iPhone, device: iPhone 17 Pro, tests: testScreens }
+          - { name: Small phone and large text, device: iPhone SE (3rd generation), tests: testScreensWithLargeText }
+          - { name: iPad on its side, device: iPad Pro 13-inch (M5), tests: testScreensSideways testEveryScreenLinesUp }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - run: tools/build.sh
+      - run: tools/use.sh "$DEVICE" $TESTS
+        env:
+          DEVICE: ${{ matrix.device }}
+          TESTS: ${{ matrix.tests }}
