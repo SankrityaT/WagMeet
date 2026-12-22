@@ -20,7 +20,7 @@ struct EndWalkIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "End walk"
     static let isDiscoverable = false
 
-    @MainActor static var end: (() async -> Void)?
+    @MainActor static var end: (@MainActor @Sendable () async -> Void)?
 
     func perform() async throws -> some IntentResult {
         await Self.end?()
