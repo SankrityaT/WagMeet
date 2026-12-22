@@ -24,7 +24,7 @@ struct ParkView: View {
         }
     }
 
-    private enum Sheet: Identifiable { case park, audience; var id: Self { self } }
+    private enum Sheet: Identifiable { case park, audience, paws; var id: Self { self } }
 
     private var wag: Wag { model.wag }
     private var here: [Friend] { wag.atThePark(model.now) }
@@ -41,6 +41,7 @@ struct ParkView: View {
                 if let find = model.atTheDoor { door(find) }
                 Card(spacing: 14) { if let walk = wag.myWalk { walking(walk) } else { ready } }
                     .animation(reduceMotion ? nil : .snappy, value: wag.myWalk)
+                if isSunny { paws }
                 WeekCard()
             }
         }
@@ -48,6 +49,7 @@ struct ParkView: View {
             switch sheet {
             case .park: ParkNameSheet()
             case .audience: AudienceSheet()
+            case .paws: PawCheckView().closable { self.sheet = nil }
             }
         }
         .fullScreenCover(item: $brought) { BroughtView(find: $0) }
@@ -152,6 +154,17 @@ struct ParkView: View {
         if wag.audience.isEmpty { return wag.friends.isEmpty ? "Only you. Sniff a friend to share walks." : "Only you see this" }
         if model.sharing == .trouble { return "Can't reach friends right now. Trying again." }
         return "Seen by \(wag.audience.names)"
+    }
+
+    /// A summer's day, going by the date and the clock. Pavements burn paws long before they burn shoes.
+    private var isSunny: Bool { wag.myWalk == nil && Season(model.now) == .summer && (10..<19).contains(Calendar.current.component(.hour, from: model.now)) }
+
+    private var paws: some View {
+        Button {
+            Haptics.shared.tap()
+            sheet = .paws
+        } label: { Rows { LinkRow(icon: "sun.max.fill", title: "Sunny out?", detail: "Check the ground before paws do") } }
+            .buttonStyle(.row)
     }
 
     /// Something came home while you weren't looking.

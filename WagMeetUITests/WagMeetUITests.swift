@@ -236,7 +236,7 @@ final class WagMeetUITests: XCTestCase {
 
     private static let screens: [(String, [String: String])] = [
         ("hello", ["WAG_DEMO": "new"]), ("park", ["WAG_TAB": "park"]), ("walking", ["WAG_TAB": "park", "WAG_WALK": "1", "WAG_HOUR": "18"]),
-        ("night", ["WAG_TAB": "park", "WAG_HOUR": "22"]), ("pack", ["WAG_TAB": "pack"]), ("finds", ["WAG_TAB": "finds"]), ("me", ["WAG_TAB": "me"]), ("sniff", ["WAG_TAB": "sniff"]),
+        ("night", ["WAG_TAB": "park", "WAG_HOUR": "22"]), ("summer", ["WAG_TAB": "park", "WAG_MONTH": "7"]), ("pack", ["WAG_TAB": "pack"]), ("finds", ["WAG_TAB": "finds"]), ("me", ["WAG_TAB": "me"]), ("sniff", ["WAG_TAB": "sniff"]),
     ] + ["tag", "met", "brought", "find", "missing", "dressup", "share", "maker", "draw", "facts", "promise", "safety", "settings", "reminders", "audience", "parkname", "human", "walks", "paw", "guide",
          "grownup", "emptypark", "emptypack", "emptyfinds", "emptywalks"].map { ($0, ["WAG_SCREEN": $0]) }
 
