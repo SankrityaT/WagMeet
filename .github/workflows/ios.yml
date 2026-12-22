@@ -8,26 +8,19 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  core:
-    name: Privacy core
-    runs-on: macos-26
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - name: Test
-        run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
-          xcodebuild -version; xcrun simctl list runtimes | grep iOS
-          swift test --package-path Packages/WagKit 2>&1 | grep -vE '^\[[0-9]+/[0-9]+\]' | tail -120
-          exit ${PIPESTATUS[0]}
-
   app:
-    name: App
+    name: App and privacy core
     runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Test the privacy core
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          set -o pipefail
+          swift test --package-path Packages/WagKit 2>&1 | grep -vE '^\[[0-9]+/[0-9]+\]' | tail -120
       - name: Build
+        if: always()
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           set -o pipefail
