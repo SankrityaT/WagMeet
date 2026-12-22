@@ -7,22 +7,21 @@ permissions:
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
-# Macs are scarce, so there are only three. In a commit message, "[quick]" stops after the build,
-# and "[photos]" also photographs every screen.
+# In a commit message, "[quick]" stops after the build, and "[photos]" also photographs every screen.
+# Arm Macs are often all taken, so most of this runs on Intel ones.
 jobs:
   app:
     name: ${{ matrix.name }}
-    runs-on: macos-latest
-    timeout-minutes: 80
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        quick:
-          - ${{ contains(github.event.head_commit.message, '[quick]') }}
-        name: [Core and journeys, One system, iPad on its side]
-        exclude:
-          - { quick: true, name: One system }
-          - { quick: true, name: iPad on its side }
+        include:
+          - { name: Core and journeys, mac: macos-26-intel }
+          - { name: One system, mac: macos-26-intel }
+          - { name: iPad on its side, mac: macos-26 }
+    if: ${{ !cancelled() }}
     steps:
       - uses: actions/checkout@v4
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
