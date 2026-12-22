@@ -27,6 +27,7 @@ To share walks between phones, apply `supabase/migrations` to a Supabase project
 | `WagMeet` | The app. `Core/Theme.swift` and `Shared/Frames.swift` hold the one system every screen is built from. |
 | `WagMeetShared`, `WagMeetWidgets` | The park scenery, the widgets and the lock screen card. |
 | `supabase` | The server: three functions that pass sealed envelopes. |
+| `AppStore` | Drafts of the listing and privacy policy, and what is left before launch. |
 | `tools/screens.sh` | Photographs every screen on several simulators. |
 
 ```sh

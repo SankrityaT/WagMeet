@@ -48,10 +48,4 @@ The sharing, blocking, quiet, naming, storage, diary and server rules are tested
 - If Apple cannot answer the age question on a device, the app falls back to asking.
 - This is a design, not legal advice. Have a lawyer read the privacy policy and age rules before launch.
 
-## Before launch
-
-- [ ] Privacy policy page and a contact email that somebody reads (`WAG_CONTACT_EMAIL`)
-- [ ] App Store age rating set to 18+
-- [ ] App privacy answers, matching `PrivacyInfo.xcprivacy`
-- [ ] Texas and similar age laws: check what applies to an 18+ app
-- [ ] Two real iPhones: scanning, pairing, walks, blocking
+What is left to do before launch is in [AppStore/CHECKLIST.md](../AppStore/CHECKLIST.md).
