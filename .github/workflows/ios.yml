@@ -1,0 +1,16 @@
+name: iOS
+on:
+  push:
+    branches: [rebuild]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - run: |
+          ls /Applications | grep -i xcode
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes | grep -E "SE|17|18|iPad Pro|mini" | tail -25
