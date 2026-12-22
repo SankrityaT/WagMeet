@@ -38,7 +38,7 @@ enum Tone {
 }
 
 /// The only gaps there are.
-enum Space {
+nonisolated enum Space {
     static let xs: CGFloat = 4
     static let s: CGFloat = 8
     static let m: CGFloat = 12
@@ -48,7 +48,7 @@ enum Space {
     static let xl: CGFloat = 40
 }
 
-enum Corner {
+nonisolated enum Corner {
     /// Pictures and cards.
     static let large: CGFloat = 24
     /// Things inside them.
