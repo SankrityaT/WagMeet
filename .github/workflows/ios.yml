@@ -10,7 +10,7 @@ concurrency:
 jobs:
   app:
     name: App and privacy core
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
