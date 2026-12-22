@@ -243,11 +243,11 @@ final class WagMeetUITests: XCTestCase {
         if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
         defer { XCUIDevice.shared.orientation = .portrait }
 
-        // A phone's margin is 24. On anything wider, like an iPad or an open iPhone Duo, a page sits in the middle, so there the first one sets the rule.
+        // A phone's margin is 24. An iPad's pages sit in the middle, and an iPhone Duo keeps its buttons down one side, so there the first page sets the rule.
         var left: CGFloat?, top: CGFloat?
         for (name, title) in [("park", "Luna wants out"), ("pack", "The pack"), ("finds", "Finds"), ("me", "Luna"), ("sniff", "Sniff")] {
             let app = open(["WAG_DEMO": "pack", "WAG_TAB": name, "WAG_STILL": "1"])
-            if app.frame.width < 500 { left = 24 }
+            if app.frame.width < 450 { left = 24 }
             let heading = app.staticTexts.matching(NSPredicate(format: "label == %@", title)).allElementsBoundByIndex.first { $0.frame.height > 30 } ?? app.staticTexts[title]
             guard heading.waitForExistence(timeout: 8) else { wrong.append("\(name) has no title"); continue }
             check("\(name) title left", heading.frame.minX, left ?? heading.frame.minX)
@@ -267,8 +267,8 @@ final class WagMeetUITests: XCTestCase {
             check("\(name) way out left", frame.midX, (out ?? frame).midX)
             check("\(name) way out top", frame.midY, (out ?? frame).midY)
             out = out ?? frame
-            if width < 500 { edges = (24, width - 24) }
-            for button in pieces(app) where button.type == .button && button.frame.height >= 54 && button.frame.width > (width < 500 ? width * 0.7 : 480) {
+            if width < 450 { edges = (24, width - 24) }
+            for button in pieces(app) where button.type == .button && button.frame.height >= 54 && button.frame.width > (width < 600 ? width * 0.7 : 480) {
                 check("\(name) \(button.label.prefix(24)) left", button.frame.minX, edges?.left ?? button.frame.minX)
                 check("\(name) \(button.label.prefix(24)) right", button.frame.maxX, edges?.right ?? button.frame.maxX)
                 edges = edges ?? (button.frame.minX, button.frame.maxX)
