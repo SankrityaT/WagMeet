@@ -163,12 +163,13 @@ struct Picture<Content: View>: View {
 
     private func height(_ room: CGFloat) -> CGFloat {
         switch size {
-        case .short: min(max(room * 0.24, 150), 220)
-        case .medium: isBesideWords ? min(max(room * 0.56, 220), 720) : min(max(room * 0.35, 220), 420)
+        case .short: isBesideWords ? beside(room) : min(max(room * 0.24, 150), 220)
+        case .medium: isBesideWords ? beside(room) : min(max(room * 0.35, 220), 420)
         case .tall: min(max(room * 0.48, 260), 480)
         case .fill: room
         }
     }
+    private func beside(_ room: CGFloat) -> CGFloat { min(max(room * 0.56, 220), 720) }
 
     var body: some View {
         Group {

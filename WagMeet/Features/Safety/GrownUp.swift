@@ -15,9 +15,10 @@ struct GrownUpGate: View {
 
     var body: some View {
         Columns {
-            Picture(colour: Tone.sky) {
+            // Short, so the button clears the tab bar.
+            Picture(size: .short, colour: Tone.sky) {
                 DogView(model.wag.dog ?? DogTag(name: "Luna", look: Breed.named("beagle").look), mood: state == .notYet ? .open : .happy)
-                    .padding(.horizontal, Space.xl).padding(.vertical, Space.page)
+                    .padding(.horizontal, Space.xl).padding(.vertical, Space.l)
             }
         } second: {
             Headline(title: state == .notYet ? "Not just yet" : "Sniffing is for grown-ups", words: words)
