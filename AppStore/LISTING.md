@@ -26,12 +26,12 @@ A first guess, not checked against search numbers. Nothing here repeats a word f
 puppy,pet,park,walking,diary,widget,cozy,collection,reminder,friends,playdate,leash,journal,treasure
 ```
 
-## Description (1429 of 4000)
+## Description (1408 of 4000)
 ```
 Stay out ten minutes and your dog brings something home. A good stick. One sock, never two. Once in a while, the golden ball.
 
 DRAW YOUR DOG
-Pick a breed or mix your own: ears, tail, coat, markings, collar. Your dog wags, blinks and waits by the door on every screen.
+Pick a breed or mix your own: ears, tail, coat, markings, collar. Your dog wags, blinks, pants and trots.
 
 WALK, AND SEE WHAT COMES BACK
 There are 36 finds in six sets. Some only turn up after dark, some only in winter, and a few are rare. Walks, friends and finished sets earn hats, glasses and scarves. Nothing is for sale.
