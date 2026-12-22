@@ -12,6 +12,10 @@ A walk has to last ten minutes or more, from "We're going" to "We're home". Thre
 
 In person, when you meet. Open Sniff, show them your dog's tag, and point your camera at theirs. You both need to do it. If their human doesn't have WagMeet, add the dog from memory in Pack, and only you will see it.
 
+## I have more than one dog
+
+WagMeet walks one dog at a time for now. Draw the others in Pack with "Add one from memory", then tick them under "Who came along?" after a walk.
+
 ## Who can see my walks?
 
 Nobody, until you choose. In Settings, open "Who sees walks" and switch on the friends you want. They see that you're going, what you call the park and roughly when. "Go quiet" hides you from everyone at once.
