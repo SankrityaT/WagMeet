@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: screens-${{ github.ref }}
+  group: screens-${{ contains(github.event.head_commit.message, '[pictures]') && github.run_id || github.ref }}
   cancel-in-progress: true
 # Opens every screen and lets Apple's own accessibility audit look at it. Slow, so it runs beside the other tests.
 jobs:

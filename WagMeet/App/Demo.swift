@@ -119,6 +119,19 @@ enum Demo {
             if day % 3 != 0 { wag.toggle(wag.friends[0].id, on: walk.id) }
             if day % 4 == 1 { wag.toggle(wag.friends[4].id, on: walk.id) }
         }
+        // One more, this morning, that came home with the thing in the picture.
+        if let wanted = settings["WAG_FIND"] {
+            let out = now.addingTimeInterval(-3600)
+            for _ in 0..<4000 {
+                var morning = wag
+                morning.startWalk(.walk(park: "Willow Park", starts: out, leavingNow: true), now: out)
+                morning.endWalk(now: out.addingTimeInterval(1800))
+                guard let walk = morning.walks.first, walk.finds.contains(wanted) else { continue }
+                for friend in morning.friends.prefix(3) where friend.tag.name != "Mochi" { morning.toggle(friend.id, on: walk.id) }
+                wag = morning
+                break
+            }
+        }
         for find in wag.atTheDoor { wag.pickUp(find) }
         let clothes = settings["WAG_WEAR"]?.split(separator: ",").compactMap { Wear(rawValue: String($0)) }
         wag.wear(clothes ?? (Season(now) == .winter ? [.beanie, .bandana] : [.bandana]))

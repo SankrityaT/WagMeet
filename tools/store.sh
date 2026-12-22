@@ -30,9 +30,16 @@ begin() { # iphone or ipad, simulator
   KIND=$1; mkdir -p "$OUT/$KIND"
   D=$(tools/simulator.sh "$2") || { echo "error: No $2 on this Mac"; exit 1; }
   xcrun simctl bootstatus "$D" -b >/dev/null; xcrun simctl install "$D" "$APP" || exit 1
-  # An iPad also shows the date, so it has to match.
-  local when; when=$(python3 -c "from datetime import datetime as d; print(d(d.now().year, 6, 27, 9, 41).astimezone().isoformat())")
-  xcrun simctl status_bar "$D" override --time "$when" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName '' >/dev/null
+  xcrun simctl status_bar "$D" override --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 >/dev/null || echo "The battery and signal are its own"
+  # An iPad also shows the date, so try for a Saturday in June as well as 9:41. Simulators are fussy about how it's written.
+  local when clock='its own time'
+  for when in $(python3 -c "
+from datetime import datetime as d, timezone as z
+here = d(d.now().year, 6, 27, 9, 41).astimezone(); there = here.astimezone(z.utc)
+print(there.strftime('%Y-%m-%dT%H:%M:%SZ'), there.strftime('%Y-%m-%dT%H:%M:%S.000Z'), here.isoformat(timespec='milliseconds'), here.strftime('%Y-%m-%dT%H:%M:%S%z'), here.strftime('%Y-%m-%dT%H:%M:%S'), '9:41')"); do
+    xcrun simctl status_bar "$D" override --time "$when" >/dev/null 2>&1 && { clock=$when; break; }
+  done
+  echo "The clock says $clock"
   shot warmup WAG_TAB=park; rm -f "$OUT/$KIND/warmup.png"
 }
 finish() { xcrun simctl shutdown "$D"; xcrun simctl delete "$D"; }
