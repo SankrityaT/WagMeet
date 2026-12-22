@@ -19,7 +19,9 @@ jobs:
       matrix:
         include:
           - { name: Core and journeys, mac: macos-26-intel }
-          - { name: One system, mac: macos-26-intel }
+          - { name: Everything lines up, mac: macos-26-intel }
+          - { name: Every screen, mac: macos-26-intel }
+          - { name: Small phone and large text, mac: macos-26-intel }
           - { name: iPad on its side, mac: macos-26-intel }
           # Only builds, to be sure the newest Xcode is happy too.
           - { name: Builds in Xcode 27, mac: xcode-27 }
@@ -44,10 +46,9 @@ jobs:
           case "$NAME" in
             Core*) tools/use.sh "iPhone 17 Pro" testFirstRunThenAWalkThenComingBack testAGoodWalkBringsSomethingHome testBlockingRemovesADog testForgettingCanBeUndone \
                      testGoingQuietHidesEveryone testUnderAgeCannotSniff testSettingsOpenFromTheDogsPage testNothingClaimsToBeSentWithoutAServer ;;
-            One*) failed=0
-                  tools/use.sh "iPhone 17 Pro" testEveryScreenLinesUp testScreens || failed=1
-                  tools/use.sh "iPhone SE (3rd generation)" testScreensWithLargeText || failed=1
-                  exit $failed ;;
+            Everything*) tools/use.sh "iPhone 17 Pro" testEveryScreenLinesUp ;;
+            "Every screen") tools/use.sh "iPhone 17 Pro" testScreens ;;
+            Small*) tools/use.sh "iPhone SE (3rd generation)" testScreensWithLargeText ;;
             iPad*) tools/use.sh "iPad Pro 13-inch (M5)" testEveryScreenLinesUp testScreensSideways ;;
           esac
       - name: Photograph every screen
