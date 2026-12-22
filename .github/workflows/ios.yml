@@ -4,10 +4,11 @@ on:
     branches: [rebuild]
 permissions:
   contents: read
+# In a commit message, "[quick]" stops after the build, "[photos]" also photographs every screen, and "[pictures]" makes the App Store
+# pictures and nothing else, without stopping any tests that are already running.
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ contains(github.event.head_commit.message, '[pictures]') && github.run_id || github.ref }}
   cancel-in-progress: true
-# In a commit message, "[quick]" stops after the build, "[photos]" also photographs every screen, and "[store]" makes the App Store pictures.
 jobs:
   app:
     name: ${{ matrix.name }}
@@ -17,16 +18,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The newest Xcode and iOS, on fast Macs.
-          - { name: Journeys, mac: xcode-27 }
-          - { name: Every screen, mac: xcode-27 }
-          - { name: Small phone and large text, mac: xcode-27 }
-          - { name: iPad on its side, mac: xcode-27 }
-          - { name: iPhone Duo, mac: xcode-27 }
-          # The oldest iOS it runs on. These Macs are slow.
-          - { name: Core and iOS 26, mac: macos-26-intel }
+          # The newest Xcode and iOS, and the phone that folds. There are few of these Macs, so one job only.
+          - { name: Xcode 27 and iPhone Duo, mac: xcode-27 }
+          - { name: Core and journeys, mac: macos-26-intel }
+          - { name: Every screen, mac: macos-26-intel }
+          - { name: Small phone and large text, mac: macos-26-intel }
+          - { name: iPad on its side, mac: macos-26-intel }
           - { name: What Apple gets, mac: macos-26-intel }
-    if: ${{ !cancelled() }}
+    if: "!cancelled() && !contains(github.event.head_commit.message, '[pictures]')"
     steps:
       - uses: actions/checkout@v4
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
@@ -49,7 +48,7 @@ jobs:
         run: |
           JOURNEYS="testFirstRunThenAWalkThenComingBack testAGoodWalkBringsSomethingHome testBlockingRemovesADog testReportingAsksWhyAndBlocks testForgettingCanBeUndone testLinksOpenTheRightTab testGoingQuietHidesEveryone testUnderAgeCannotSniff testSettingsOpenFromTheDogsPage testShotsGoOnTheTagAndComeOff testNothingClaimsToBeSentWithoutAServer"
           case "$NAME" in
-            Journeys|Core*) tools/use.sh "iPhone 17 Pro" $JOURNEYS testEveryScreenLinesUp ;;
+            Core*) tools/use.sh "iPhone 17 Pro" $JOURNEYS testEveryScreenLinesUp ;;
             "Every screen") tools/use.sh "iPhone 17 Pro" testScreens ;;
             Small*) tools/use.sh "iPhone SE (3rd generation)" testScreensWithLargeText ;;
             iPad*) tools/use.sh "iPad Pro 13-inch (M5)" testEveryScreenLinesUp testScreensSideways ;;
@@ -71,9 +70,9 @@ jobs:
   # Download them from the run's page, under Artifacts.
   pictures:
     name: App Store pictures
-    if: contains(github.event.head_commit.message, '[store]')
-    runs-on: xcode-27
-    timeout-minutes: 60
+    if: contains(github.event.head_commit.message, '[pictures]')
+    runs-on: macos-26-intel
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
@@ -90,6 +89,7 @@ jobs:
 
   post-room:
     name: Post room
+    if: "!contains(github.event.head_commit.message, '[pictures]')"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
