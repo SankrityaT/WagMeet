@@ -1,6 +1,6 @@
 # Privacy policy (draft)
 
-**A draft, not legal advice. Fill in the [BRACKETS] and have a lawyer read it before it goes online.**
+**A draft, not legal advice. Have a lawyer read it before it goes online. `tools/site.py` fills in the [BRACKETS] and makes the web page.**
 
 _Last updated: [DATE]_
 
@@ -62,4 +62,4 @@ Meeting people through WagMeet is for adults. We don't knowingly collect data fr
 
 ## Changes
 
-If this changes, we'll say so in the app before it takes effect.
+If this changes, we'll change the date at the top and say what's different in the app's update notes, before it takes effect.

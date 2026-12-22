@@ -5,6 +5,8 @@ DerivedData/
 *.xcresult
 node_modules/
 Config/Secrets.xcconfig
+Config/Site.txt
+/site/
 build/
 build-release/
 AppStore/Screenshots/app/

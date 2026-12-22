@@ -67,8 +67,9 @@ The very first WagMeet. Draw your dog, go for a walk, and see what comes home.
 ## Web addresses
 | Field | Value |
 |---|---|
-| Support URL | [YOUR SITE]/support. Must show an email address. |
-| Privacy Policy URL | [YOUR SITE]/privacy. Exactly the same address as `WAG_PRIVACY_PAGE`. |
+| Support URL | [YOUR SITE]/support, made by `tools/site.py`. |
+| Marketing URL | [YOUR SITE], if you like. Optional. |
+| Privacy Policy URL | [YOUR SITE]/privacy, made by `tools/site.py`. Exactly the same address as `WAG_PRIVACY_PAGE`. |
 | Copyright | 2026 [YOUR NAME OR COMPANY] |
 
 ## Category

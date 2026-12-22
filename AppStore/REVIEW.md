@@ -7,7 +7,7 @@ Checked on 22 December 2026 against [Apple's guidelines](https://developer.apple
 
 1. **A reviewer has one phone.** Walk buddies need two. The notes include a sample tag to scan, and need a short video of two iPhones. *(You: film it.)*
 2. **No server.** Without one, sharing says it isn't ready, and Apple sends back features that don't work. An archive now stops and says so. *(You: Supabase.)*
-3. **No privacy policy page or contact email.** The app shows both, and the archive stops without them. *(You: publish and fill in.)*
+3. **No privacy policy page or contact email.** The app shows both, and the archive stops without them. The pages are written and `tools/site.py` builds them. *(You: your details, then put them online.)*
 4. **The name.** "Wag!" is a well-known dog walking app. Lots of apps start with "Wag" and Apple rarely minds by itself, but its owner could complain. *(You: ask the lawyer to check the trademark before you spend on the name.)*
 
 Yolkling was sent back twice, first because the reviewer couldn't get in, then for more information. WagMeet has no sign-in, and the
@@ -31,7 +31,7 @@ quietly throws away anything longer, so ours is counted.
 | 1.2 | Where people share things: a filter, a way to report, a way to block, and a contact | **Fixed.** Names are filtered twice. Report now asks why, works on a phone with no email app, and blocks in the same step. Everyone agrees to park rules, with no tolerance for abuse, before they can sniff. **You:** answer reports within a day. |
 | 1.3 | Kids Category rules | **Fine.** Not in it, and the listing never says it's for children. |
 | 1.4 | Nothing that could hurt someone | **Fine.** The paw check says to stop if it hurts. First hellos ends with "see a trainer". Shots are the owner's word, never advice. |
-| 1.5 | An easy way to reach you, in the app and on the support page | **Fixed.** Get help shows the address and can copy it. **You:** the email and the page. |
+| 1.5 | An easy way to reach you, in the app and on the support page | **Fixed.** Get help shows the address and can copy it. **You:** the email, and put the page `tools/site.py` makes online. |
 | 1.6 | Look after people's data | **Fine.** Sealed on the phone, saved with file protection, key in the keychain. |
 | 1.7 | Crime reporting apps | Doesn't apply. |
 
@@ -92,7 +92,7 @@ quietly throws away anything longer, so ours is counted.
 
 | | Apple asks | WagMeet |
 |---|---|---|
-| 5.1.1 (i) | A privacy policy on the store and in the app | **Fixed.** In Settings, and before sniffing. **You:** publish it, at the same address in both places. |
+| 5.1.1 (i) | A privacy policy on the store and in the app | **Fixed.** In Settings, and before sniffing. **You:** put the page `tools/site.py` makes online, and use the same address in both places. |
 | 5.1.1 (ii) | Clear reasons for each permission | **Fixed.** Saving a card to Photos had no reason written, which closes the app when someone taps Save Image. |
 | 5.1.1 (iii), (iv) | Ask for little, and cope with no | **Fine.** Without the camera you can still show your tag or add a dog from memory. |
 | 5.1.1 (v) | Work without an account, and let people delete | **Fine.** Settings, Delete everything. |

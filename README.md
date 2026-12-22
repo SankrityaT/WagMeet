@@ -30,6 +30,7 @@ To share walks between phones, apply `supabase/migrations` to a Supabase project
 | `AppStore` | The listing, App Review guideline by guideline, the privacy policy draft, and what is left before launch. |
 | `tools/screens.sh` | Photographs every screen on several simulators. |
 | `tools/store.sh` | Makes every App Store picture from photographs of the real app. |
+| `tools/site.py` | Makes the support and privacy pages Apple asks for, ready to put online. |
 | `tools/store_check.sh` | Builds the copy Apple would get and checks it for what gets apps sent back. |
 
 ```sh

@@ -1,0 +1,17 @@
+# Your details for the support and privacy pages. Copy this file to Config/Site.txt, fill it in, and run tools/site.py.
+# Git ignores the copy. These end up on a public page, so only write what you are happy for anyone to read.
+
+# You, or your company.
+name =
+# Leave empty if your lawyer says you don't need one.
+address =
+# The same address as WAG_CONTACT_EMAIL.
+email =
+# Where your Supabase project is, like: Supabase, in the eastern United States
+host =
+# How long Supabase keeps its request logs on your plan, like: one day
+logs =
+# The day this version of the policy starts, like: January 10, 2027
+date =
+# The app's App Store link, once there is one.
+store =

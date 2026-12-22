@@ -7,7 +7,8 @@ Things only you can do. Everything else is done, and [REVIEW.md](REVIEW.md) goes
 - [ ] Add your Apple team in Xcode. It sets up the App Group (`group.com.SankrityaT.WagMeet`) that the widgets read from, and the
       Declared Age Range capability.
 - [ ] Make a Supabase project, switch on `pg_cron` (it empties old envelopes on a clock), and apply `supabase/migrations`.
-- [ ] Publish two pages: a support page that shows an email address somebody reads, and `PRIVACY-POLICY.md` with the [BRACKETS] filled in.
+- [ ] Publish the support and privacy pages. They're written: copy `Config/Site.example.txt` to `Config/Site.txt`, fill it in, run
+      `tools/site.py`, and put the `site` folder on your website (or drop it onto Vercel or Netlify).
 - [ ] Put the server's host and publishable key, the email and the policy's address in `Config/Secrets.xcconfig`. Xcode won't make an App
       Store copy without all four, and says which one is missing. (`WAG_SKIP_CHECKS = YES` gets past it for a private test.)
 
