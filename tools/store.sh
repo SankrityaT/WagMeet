@@ -6,24 +6,27 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 ID=com.SankrityaT.WagMeet; APP=build/Build/Products/Debug-iphonesimulator/WagMeet.app; OUT=AppStore/Screenshots/app
 [ -n "${SKIP_BUILD:-}" ] || tools/build.sh; [ -d "$APP" ] || { echo "error: The app didn't build"; exit 1; }
+# Reads the words in a photograph, to tell a finished screen from one that is still empty.
+swiftc -O tools/words.swift -o build/words || exit 1
 bad=0
 
 shot() { # name, KEY=value...
-  local name=$1 file="$OUT/$KIND/$1.png" before=0 after=0; shift
+  local name=$1 file="$OUT/$KIND/$1.png" before=0 after=0 state="error: never filled in"; shift
   xcrun simctl terminate "$D" $ID >/dev/null 2>&1
   # A Saturday morning in June. The dogs hold still.
   if ! env $(printf 'SIMCTL_CHILD_%s ' WAG_DEMO=pack WAG_STILL=1 WAG_MONTH=6 WAG_DAY=27 WAG_HOUR=9 "$@") perl -e 'alarm 90; exec @ARGV' xcrun simctl launch "$D" $ID >/dev/null; then
     echo "error: Couldn't open the app for $name"; bad=1; return
   fi
-  for _ in $(seq 10); do
+  for _ in $(seq 12); do
     sleep 2
     xcrun simctl io "$D" screenshot --type=png "$file" >/dev/null 2>&1 || continue
     after=$(wc -c < "$file" | tr -d ' ')
-    # Two the same size in a row means everything has arrived, give or take a shimmer in the glass. An empty launch screen is a very small file.
-    [ "$after" -gt 90000 ] && [ $(( (after > before ? after - before : before - after) * 500 )) -lt "$after" ] && break
+    # Two the same size in a row, give or take a shimmer in the glass, and something to read. Then everything has arrived.
+    if [ $(( (after > before ? after - before : before - after) * 500 )) -lt "$after" ] && [ "$(build/words "$file" | tr -cd '|' | wc -c)" -ge 2 ]; then state=; break; fi
     before=$after
   done
-  echo "$(date +%T) $KIND $name $(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixel/{printf "%s ", $2}')"
+  [ -z "$state" ] || bad=1
+  echo "${state:+$state, }$(date +%T) $KIND $name $(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixel/{printf "%s ", $2}')"
 }
 
 begin() { # iphone or ipad, simulator
@@ -70,7 +73,7 @@ xcrun simctl ui "$D" appearance dark
 shot safety WAG_SCREEN=safety WAG_QUIET=1
 finish
 
-echo "=== What each photograph says"; swift tools/words.swift "$OUT"/*/*.png
+echo "=== What each photograph says"; build/words "$OUT"/*/*.png
 # Widgets live on a Home Screen, so that one is yours to take: $OUT/iphone/widgets.png, from an iPhone Pro Max.
 python3 tools/frames.py || bad=1
 exit $bad
