@@ -118,7 +118,7 @@ sees the diary. They need the app to be live, and the keywords have to come from
 
 Promotional text for each (170 at most):
 
-- **Cozy collecting** (121): Every walk brings something home. 36 things to collect, some only after dark, some only in the snow. Nothing is for sale.
+- **Cozy collecting** (142): Stay out ten minutes and your dog brings something home. 36 things to collect, some only after dark, some only in winter. Nothing is for sale.
 - **Walk habit** (113): A walk calendar that never tells you off. Reminders in your dog's own words, and a paw for every day you got out.
 - **Dog park friends** (111): Remember every dog you meet, and what their human is called. Tell the friends you pick when you're heading out.
 - **New puppy** (121): New puppy? Draw them, learn a good first hello, check the ground before paws do, and keep every walk from the very first.
@@ -133,7 +133,7 @@ of words) and `search.png` (3840 × 2560).
 
 Once the app is live, an in-app event gets its own card on your page and in search, and Apple can feature it. This one is honest,
 because the six winter finds really do go away in spring. Up to 31 days, and it can show up to 14 days before it starts, so
-1 to 28 February leaves time. Leave out countries where February is summer, because their park has no snow.
+February 1 to 28 leaves time. Leave out countries where February is summer, because their park has no snow.
 
 | Field | Text | Length |
 |---|---|---|
