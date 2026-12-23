@@ -62,6 +62,13 @@ final class WagMeetUITests: XCTestCase {
         return found
     }
 
+    /// Where the button that leaves a page is. An iPhone Duo keeps it down the side, outside the bar.
+    @MainActor private func wayOut(_ app: XCUIApplication) -> CGRect? {
+        let width = app.frame.width, inBar = app.navigationBars.buttons.firstMatch
+        guard (450..<600).contains(width) else { return inBar.waitForExistence(timeout: 8) ? inBar.frame : nil }
+        return pieces(app).filter { $0.type == .button && $0.frame.minX > width - 90 }.map(\.frame).min { $0.minY < $1.minY }
+    }
+
     // MARK: Journeys, on real storage
 
     @MainActor func testFirstRunThenAWalkThenComingBack() {
@@ -261,9 +268,7 @@ final class WagMeetUITests: XCTestCase {
             let app = open(["WAG_DEMO": "pack", "WAG_SCREEN": name, "WAG_STILL": "1"])
             guard stands(app) else { wrong.append("\(name) fell over"); continue }
             let width = app.frame.width
-            let way = app.navigationBars.buttons.firstMatch
-            guard way.waitForExistence(timeout: 8) else { wrong.append("\(name) has no way out"); continue }
-            let frame = way.frame
+            guard let frame = wayOut(app) else { wrong.append("\(name) has no way out"); continue }
             check("\(name) way out left", frame.midX, (out ?? frame).midX)
             check("\(name) way out top", frame.midY, (out ?? frame).midY)
             out = out ?? frame

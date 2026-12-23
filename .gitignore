@@ -9,6 +9,9 @@ Config/Site.txt
 /site/
 build/
 build-release/
+/log.txt
+/archive.txt
+/crashes.txt
 AppStore/Screenshots/app/
 AppStore/Screenshots/ready/
 GoogleService-Info.plist

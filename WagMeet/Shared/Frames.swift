@@ -45,6 +45,8 @@ struct TabPage<Trailing: View, Content: View>: View {
             .readable(width)
         }
         .paper()
+        // Never seen, but it's what the way back is called on the next page.
+        .navigationTitle(title)
         .toolbar(.hidden, for: .navigationBar)
     }
 }

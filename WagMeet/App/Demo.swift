@@ -59,7 +59,7 @@ enum Demo {
 
     /// With a back button, the way it is reached in the app.
     private static func pushed<Screen: View>(@ViewBuilder _ page: @escaping () -> Screen) -> some View {
-        NavigationStack(path: .constant([0])) { Color.clear.navigationDestination(for: Int.self) { _ in page() } }
+        NavigationStack(path: .constant([0])) { Color.clear.navigationTitle("Luna").navigationDestination(for: Int.self) { _ in page() } }
     }
 
     static var isReset: Bool { settings["WAG_RESET"] == "1" }

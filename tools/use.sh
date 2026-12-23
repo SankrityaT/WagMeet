@@ -20,6 +20,7 @@ if ! grep -q 'Test Case .* started' log.txt; then
   failed=0; run || failed=1
 fi
 grep -E 'FRAME|AUDIT|LINES|error:|Test Case.*(passed|failed)|\*\* TEST' log.txt | cut -c1-600 || tail -40 log.txt
-[ $failed = 0 ] || { sleep 5; python3 tools/crashes.py; }
+# Tests that failed once and then passed are fine. An app that crashed even once is not.
+sleep 5; python3 tools/crashes.py | tee crashes.txt; [ -s crashes.txt ] && failed=1
 xcrun simctl shutdown "$D"
 exit $failed
