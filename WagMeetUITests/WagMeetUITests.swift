@@ -74,7 +74,9 @@ final class WagMeetUITests: XCTestCase {
     @MainActor func testFirstRunThenAWalkThenComingBack() {
         var app = open(["WAG_RESET": "1"])
         tap(app.buttons["Start with yours"], "Start")
-        tap(app.buttons["Husky"], "Husky")
+        // One from the first row: the ones further down start out behind the button at the bottom.
+        tap(app.buttons["Beagle"], "Beagle")
+        XCTAssertTrue(app.buttons["Beagle"].isSelected, "The breed was picked")
         tap(app.buttons["Coat"], "Coat")
         tap(app.buttons["Ginger"], "Ginger")
         tap(app.buttons["That's my dog"], "That's my dog")
