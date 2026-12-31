@@ -243,7 +243,7 @@ struct Field: View {
         VStack(alignment: .leading, spacing: Space.s) {
             SmallTitle(title: title)
             TextField(hint, text: $text)
-                .font(.display(22, .title3))
+                .font(.display(20, .title3))
                 .foregroundStyle(Tone.ink)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()

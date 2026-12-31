@@ -140,7 +140,7 @@ struct WeekWidget: Widget {
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("This week").font(.figtree(13, "Bold")).foregroundStyle(Look.soft(scheme))
-                        Text(words).font(.bagel(24)).foregroundStyle(Look.ink(scheme)).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(words).font(.figtree(21, "ExtraBold")).foregroundStyle(Look.ink(scheme)).lineLimit(1).minimumScaleFactor(0.6)
                         Spacer(minLength: 0)
                         HStack(alignment: .bottom, spacing: 0) {
                             Grid(horizontalSpacing: 4, verticalSpacing: 4) {

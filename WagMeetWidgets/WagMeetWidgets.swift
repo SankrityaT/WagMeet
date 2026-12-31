@@ -24,7 +24,6 @@ enum Look {
 }
 
 extension Font {
-    static func bagel(_ size: CGFloat) -> Font { .custom("BagelFatOne-Regular", size: size) }
     static func figtree(_ size: CGFloat, _ weight: String = "SemiBold") -> Font { .custom("Figtree-\(weight)", size: size) }
 }
 
@@ -35,7 +34,7 @@ struct WalkCard: Widget {
             VStack(spacing: 10) {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title(context)).font(.bagel(21)).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(title(context)).font(.figtree(18, "ExtraBold")).lineLimit(1).minimumScaleFactor(0.6)
                         Text(watching(context.state)).font(.figtree(14)).foregroundStyle(Look.soft(.light)).lineLimit(2)
                     }
                     Spacer(minLength: 0)
@@ -55,7 +54,7 @@ struct WalkCard: Widget {
                 DynamicIslandExpandedRegion(.leading) { face(context).frame(width: 52) }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title(context)).font(.bagel(18)).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(title(context)).font(.figtree(16, "ExtraBold")).lineLimit(1).minimumScaleFactor(0.6)
                         Text(watching(context.state)).font(.figtree(13)).foregroundStyle(.secondary).lineLimit(2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

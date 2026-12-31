@@ -161,7 +161,7 @@ private struct FenceRow: View {
 
     private func label(_ friend: Friend) -> some View {
         VStack(spacing: 1) {
-            Text(friend.tag.name).font(.wagName).foregroundStyle(Tone.ink)
+            Text(friend.tag.name).font(.wagName).tracking(-0.2).foregroundStyle(Tone.ink)
             HStack(spacing: 5) {
                 if friend.incoming?.park != nil { Circle().fill(Tone.leaf).frame(width: 8, height: 8) }
                 Text(words(friend)).font(.wagTiny).foregroundStyle(Tone.soft)

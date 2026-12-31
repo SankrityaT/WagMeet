@@ -227,7 +227,7 @@ struct HangingTag: View {
                     .frame(height: size * 0.56, alignment: .top)
                     // Cut off at the shoulders, with room above for a hat.
                     .mask { Rectangle().padding(.top, -size * 0.14) }
-                Text(tag.name).font(.custom("BagelFatOne-Regular", fixedSize: size * 0.145))
+                Text(tag.name).font(.custom("Figtree-ExtraBold", fixedSize: size * 0.125)).tracking(size * -0.0025)
                     .lineLimit(1).minimumScaleFactor(0.45).frame(width: size * 0.66)
             }
             .offset(y: size * 0.005)

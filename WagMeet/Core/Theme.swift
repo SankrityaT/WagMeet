@@ -56,14 +56,14 @@ nonisolated enum Corner {
     static let small: CGFloat = 16
 }
 
-/// Bagel is for titles, and for names: a dog's, a park's, a thing's. Figtree says everything else.
-/// Every size grows with the reader's own text size.
+/// One family says everything. Its heaviest weight is for titles, numbers and names, and the calmer
+/// ones are for the rest. Every size grows with the reader's own text size.
 extension Font {
-    static func display(_ size: CGFloat, _ style: TextStyle = .title) -> Font { .custom("BagelFatOne-Regular", size: size, relativeTo: style) }
-    static let wagTitle = display(40, .largeTitle)
-    static let wagBig = display(34, .largeTitle)
-    static let wagStat = display(26, .title2)
-    static let wagName = display(18, .title3)
+    static func display(_ size: CGFloat, _ style: TextStyle = .title) -> Font { .custom("Figtree-ExtraBold", size: size, relativeTo: style) }
+    static let wagTitle = display(34, .largeTitle)
+    static let wagBig = display(30, .largeTitle)
+    static let wagStat = display(23, .title2)
+    static let wagName = display(17, .title3)
     static let wagHeading = Font.custom("Figtree-ExtraBold", size: 18, relativeTo: .headline)
     static let wagButton = Font.custom("Figtree-ExtraBold", size: 17, relativeTo: .body)
     static let wagStrong = Font.custom("Figtree-Bold", size: 16, relativeTo: .body)

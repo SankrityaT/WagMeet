@@ -48,7 +48,7 @@ struct SettingsView: View {
                     Button { question = erasing } label: { LinkRow(icon: "trash.fill", title: "Delete everything", colour: Tone.danger, goes: false) }.buttonStyle(.row)
                 }
             }
-            Text("WagMeet \(version). Set in Bagel Fat One and Figtree, both free under the SIL Open Font License.")
+            Text("WagMeet \(version). Set in Figtree, free under the SIL Open Font License.")
                 .font(.wagTiny).foregroundStyle(Tone.soft).frame(maxWidth: .infinity).multilineTextAlignment(.center)
         }
         .sheet(item: $sheet) { sheet in

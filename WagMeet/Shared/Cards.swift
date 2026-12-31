@@ -37,12 +37,12 @@ struct CardArt: View {
                 .offset(x: find == nil ? 0 : -42, y: 8)
             if let find { FindView(find.id).frame(width: 124, height: 124).rotationEffect(.degrees(8)).offset(x: 78, y: -26) }
             VStack(spacing: 2) {
-                Text(words).font(.custom("BagelFatOne-Regular", fixedSize: 40)).lineLimit(1).minimumScaleFactor(0.5)
+                Text(words).font(.custom("Figtree-ExtraBold", fixedSize: 36)).tracking(-0.8).lineLimit(1).minimumScaleFactor(0.5)
                 if let under { Text(under).font(.custom("Figtree-Bold", fixedSize: 17)).lineLimit(1).minimumScaleFactor(0.6) }
             }
             .foregroundStyle(Tone.onBall)
             .padding(.horizontal, 20)
-            .padding(.top, 22)
+            .padding(.top, 26)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .frame(width: 300, height: 380)

@@ -43,7 +43,7 @@ struct PawCheckView: View {
                 .rotationEffect(.degrees(-90))
                 .animation(reduceMotion ? nil : .linear(duration: step == .counting ? 1 : 0.2), value: left)
             if step == .counting {
-                Text("\(left)").font(.display(96, .largeTitle)).contentTransition(.numericText(countsDown: true)).animation(.snappy, value: left)
+                Text("\(left)").font(.display(84, .largeTitle)).contentTransition(.numericText(countsDown: true)).animation(.snappy, value: left)
             } else {
                 Image(systemName: step == .hot ? "flame.fill" : step == .fine ? "checkmark" : "pawprint.fill").font(.system(size: 72, weight: .bold))
             }

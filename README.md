@@ -38,4 +38,4 @@ swift test --package-path Packages/WagKit
 cd supabase/tests && npm ci && npm test
 ```
 
-Fonts: Bagel Fat One and Figtree, both under the SIL Open Font License (`docs/OFL-*.txt`).
+Fonts: Figtree in the app (`docs/OFL-Figtree.txt`), and Bagel Fat One for the headlines on the App Store and the web pages (`AppStore/Fonts`). Both are under the SIL Open Font License.

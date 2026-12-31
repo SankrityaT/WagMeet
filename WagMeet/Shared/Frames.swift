@@ -15,14 +15,14 @@ struct PageHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .top, spacing: Space.m) {
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text(title).font(.wagTitle).lineLimit(2).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
+                Text(title).font(.wagTitle).tracking(-0.7).lineLimit(2).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
                 if let subtitle { Text(subtitle).font(.wagBody).foregroundStyle(Tone.soft) }
             }
             .foregroundStyle(Tone.ink)
             Spacer(minLength: 0)
             trailing
         }
-        .padding(.top, Space.l)
+        .padding(.top, Space.page)
     }
 }
 
@@ -94,7 +94,7 @@ struct Headline: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             if let above { Text(above).font(.wagSmall).foregroundStyle(Tone.soft) }
-            Text(title).font(.wagBig).minimumScaleFactor(0.6).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
+            Text(title).font(.wagBig).tracking(-0.6).minimumScaleFactor(0.6).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
             if let words { Text(words).font(.wagBody).foregroundStyle(Tone.soft) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -371,7 +371,7 @@ struct Stat: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(value).font(font).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Tone.ink)
+            Text(value).font(font).tracking(-0.3).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Tone.ink)
             // One word never breaks in the middle, however big it gets.
             Text(words).font(.wagSmall).lineLimit(words.contains(" ") ? 2 : 1).minimumScaleFactor(0.6).foregroundStyle(Tone.soft)
         }
